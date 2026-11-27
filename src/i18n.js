@@ -39,13 +39,13 @@ export const translations = {
     sidebarNavIntegrations: "INTÉGRATIONS & API",
     sidebarLocationTag: "Laser Magic · Vilvoorde (Bruxelles)",
     navDashboard: "Tableau de Bord",
-    navTimeline: "Planning Arènes & Tables",
+    navTimeline: "Planning Live",
     navBookings: "Réservations",
     navReports: "Rapports & Stats",
-    navClients: "Fichier Clients (CRM)",
-    navKitchen: "Fiche Accueil & Cuisine",
+    navClients: "Clients (CRM)",
+    navKitchen: "Accueil & Cuisine",
     navCapacity: "Capacité & Arènes",
-    navEmbed: "Intégrations & API",
+    navEmbed: "Paramètres & API",
     newBookingBtn: "Nouvelle Réservation",
     exportExcel: "Exporter Excel",
     liveArenas: "2 Arènes Actives",
@@ -450,8 +450,8 @@ export const translations = {
     depositChoice30: "Acompte de 30% maintenant (Recommandé)",
     depositChoice100: "Paiement 100% intégral",
     depositChoiceOnsite: "Règlement 100% sur place le jour J",
-    termsAgree: "J'accepte les conditions de réservation (annulation sans frais jusqu'à 72h avant l'événement).",
-    completeBookingBtn: "Confirmer ma réservation instantanée",
+    termsAgree: "J'ai lu et j'accepte les Conditions Générales (CGV) et le Règlement intérieur.",
+    completeBookingBtn: "Confirmer et payer (obligation de paiement)",
 
     // Success Screen
     bookingSuccessTitle: "Réservation confirmée avec succès !",
@@ -508,13 +508,13 @@ export const translations = {
     sidebarNavIntegrations: "INTEGRATIES & API",
     sidebarLocationTag: "Laser Magic · Vilvoorde (Brussel)",
     navDashboard: "Dashboard",
-    navTimeline: "Planning Arena's & Tafels",
+    navTimeline: "Planning Live",
     navBookings: "Boekingen",
     navReports: "Rapporten & Stats",
-    navClients: "Klantenbestand (CRM)",
-    navKitchen: "Keuken & Onthaalfiche",
+    navClients: "Klanten (CRM)",
+    navKitchen: "Keuken & Onthaal",
     navCapacity: "Capaciteit & Arena's",
-    navEmbed: "Integraties & API",
+    navEmbed: "Instellingen & API",
     newBookingBtn: "Nieuwe Boeking",
     exportExcel: "Excel Exporteren",
     liveArenas: "2 Arena's Actief",
@@ -919,8 +919,8 @@ export const translations = {
     depositChoice30: "Voorschot van 30% nu (Aanbevolen)",
     depositChoice100: "100% volledige betaling",
     depositChoiceOnsite: "100% betaling ter plaatse op de dag zelf",
-    termsAgree: "Ik ga akkoord met de reserveringsvoorwaarden (kosteloos annuleren tot 72u voor het evenement).",
-    completeBookingBtn: "Mijn reservering onmiddellijk afronden",
+    termsAgree: "Ik heb de Algemene Voorwaarden en Huisregels gelezen en aanvaard ze.",
+    completeBookingBtn: "Bevestigen en betalen (met betaalverplichting)",
 
     // Success Screen
     bookingSuccessTitle: "Reservering succesvol bevestigd!",
@@ -977,13 +977,13 @@ export const translations = {
     sidebarNavIntegrations: "INTEGRATIONS & API",
     sidebarLocationTag: "Laser Magic · Vilvoorde (Brussels)",
     navDashboard: "Dashboard",
-    navTimeline: "Arenas & Tables Timeline",
+    navTimeline: "Live Planning",
     navBookings: "Bookings",
     navReports: "Reports & Stats",
-    navClients: "Clients Database (CRM)",
-    navKitchen: "Kitchen & Reception Sheet",
+    navClients: "Customers (CRM)",
+    navKitchen: "Kitchen & Prep",
     navCapacity: "Capacity & Arenas",
-    navEmbed: "Integrations & API",
+    navEmbed: "Settings & API",
     newBookingBtn: "New Booking",
     exportExcel: "Export Excel",
     liveArenas: "2 Active Arenas",
@@ -1388,8 +1388,8 @@ export const translations = {
     depositChoice30: "30% Deposit Now (Recommended)",
     depositChoice100: "100% Full Payment Now",
     depositChoiceOnsite: "100% Payment on arrival",
-    termsAgree: "I accept the booking terms & conditions (free cancellation up to 72 hours prior to the event).",
-    completeBookingBtn: "Confirm My Instant Booking",
+    termsAgree: "I have read and accept the General Terms & Conditions and House Rules.",
+    completeBookingBtn: "Confirm & pay (order with obligation to pay)",
 
     // Success Screen
     bookingSuccessTitle: "Booking Confirmed Successfully!",
@@ -1537,4 +1537,31 @@ export function formatMoney(val, showSymbol = true) {
 }
 
 export const formatPrice = formatMoney;
+
+/**
+ * Escapes untrusted text for safe insertion into HTML bodies and quoted attributes.
+ * Preserves existing basic HTML entities (&lt; &gt; &amp; &quot; &#39;) to avoid double-encoding.
+ */
+export function escapeHtml(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/&(?!lt;|gt;|amp;|quot;|#39;)/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Neutralizes Excel / LibreOffice CSV formula injection (=, +, -, @, Tab, CR)
+ * while allowing clean negative numeric values (e.g. -20 or -12.50).
+ */
+export function sanitizeCsvCell(val) {
+  const raw = val === null || val === undefined ? '' : String(val);
+  const trimmedStart = raw.replace(/^[\u0000-\u0020]+/, '');
+  const isPlainNegativeNumber = /^-\d+([.,]\d+)?$/.test(trimmedStart.trim());
+  const isDangerousPrefix = /^[=+\-@\t\r]/.test(raw) || /^[=+\-@\t\r]/.test(trimmedStart);
+  const safe = (isDangerousPrefix && !isPlainNegativeNumber) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 

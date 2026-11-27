@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laser Magic - Réservation en Ligne</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/styles/widget.css">
 </head>
 <body class="widget-body">
@@ -25,19 +22,59 @@
       <!-- Language Selector -->
       <div class="lang-selector">
         <button type="button" class="lang-btn active" data-lang="fr" title="Français">
-          <svg class="flag-icon flag-fr" width="15" height="10" viewBox="0 0 3 2" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle; box-shadow:0 0 0 1px rgba(255,255,255,0.2); overflow:hidden;" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg>
           <span>FR</span>
         </button>
         <button type="button" class="lang-btn" data-lang="nl" title="Nederlands">
-          <svg class="flag-icon flag-nl" width="15" height="10" viewBox="0 0 3 2" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle; box-shadow:0 0 0 1px rgba(255,255,255,0.2); overflow:hidden;" aria-hidden="true"><rect width="3" height="0.67" fill="#AE1C28"/><rect y="0.67" width="3" height="0.66" fill="#FFFFFF"/><rect y="1.33" width="3" height="0.67" fill="#21468B"/></svg>
           <span>NL</span>
         </button>
         <button type="button" class="lang-btn" data-lang="en" title="English">
-          <svg class="flag-icon flag-en" width="15" height="10" viewBox="0 0 60 30" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle; box-shadow:0 0 0 1px rgba(255,255,255,0.2); overflow:hidden;" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
           <span>EN</span>
         </button>
       </div>
     </header>
+
+    <!-- 0 bis. UNIVERSE SELECTOR BAR (4 Client Universes — 100% Vector SVG Icons, Zero Emojis) -->
+    <div class="universe-selector-bar" role="tablist" aria-label="Choisissez votre univers de réservation">
+      <button type="button" class="universe-pill active" data-universe="birthday" role="tab" aria-selected="true">
+        <span class="univ-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><line x1="2" y1="21" x2="22" y2="21"/><line x1="12" y1="4" x2="12" y2="7"/><line x1="8" y1="5" x2="8" y2="7"/><line x1="16" y1="5" x2="16" y2="7"/></svg>
+        </span>
+        <div class="univ-text">
+          <span class="univ-title">Anniversaire Enfant</span>
+          <span class="univ-sub">7–15 ans · Dès 8 enfants</span>
+        </div>
+      </button>
+      <button type="button" class="universe-pill" data-universe="family" role="tab" aria-selected="false">
+        <span class="univ-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <div class="univ-text">
+          <span class="univ-title">Famille, Amis & EVG</span>
+          <span class="univ-sub">Sorties fun, Repas & Parties libres</span>
+        </div>
+      </button>
+      <button type="button" class="universe-pill" data-universe="teambuilding" role="tab" aria-selected="false">
+        <span class="univ-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
+        </span>
+        <div class="univ-text">
+          <span class="univ-title">Mon Entreprise (B2B)</span>
+          <span class="univ-sub">Team building · Devis TVA · Peppol</span>
+        </div>
+      </button>
+      <button type="button" class="universe-pill" data-universe="school" role="tab" aria-selected="false">
+        <span class="univ-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+        <div class="univ-text">
+          <span class="univ-title">Mon École</span>
+          <span class="univ-sub">30–300 élèves · Accomp. gratuits</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Dynamic Universe Context Banner (Fête Foraine / Corporate 44 Players / School Safety) -->
+    <div id="universe-context-banner" class="universe-context-banner"></div>
 
     <!-- Wizard Steps Indicator -->
     <nav class="wizard-steps" aria-label="Étapes de réservation">
@@ -76,17 +113,12 @@
       <!-- STEP 1: Packages -->
       <section class="step-section active" id="step-1">
         <div class="section-head">
-          <h2 data-i18n="step1Desc">Choisissez votre activité</h2>
-          <p>Profitez de nos 2 arènes laser game (Jungle & Prison), de notre minigolf et de nos formules tout compris.</p>
+          <h2 id="step1-universe-heading" data-i18n="step1Desc">Choisissez votre formule</h2>
+          <p id="step1-universe-subheading">Profitez de nos 2 arènes laser game (Jungle & Prison · 44 joueurs simultanés), de notre mini-golf 12 trous et de nos formules tout compris.</p>
         </div>
 
-        <!-- Category Filter Tabs -->
-        <div class="category-tabs">
-          <button type="button" class="cat-tab active" data-category="birthday" data-i18n="categoryBirthdays">Anniversaires Enfants (7-15 ans)</button>
-          <button type="button" class="cat-tab" data-category="games" data-i18n="categoryGames">Parties Laser (min. 10 pers.)</button>
-          <button type="button" class="cat-tab" data-category="quick" data-i18n="categoryQuick">Formule Flash EVG / Amis</button>
-          <button type="button" class="cat-tab" data-category="dinner" data-i18n="categoryDinner">Dîner Laser & Soirée</button>
-        </div>
+        <!-- Sub-filter for Team Building (Formules courtes vs dînatoires) or Family (Formules vs Parties libres) -->
+        <div class="category-tabs" id="universe-subfilter-tabs" style="display:none;"></div>
 
         <!-- Package Cards Container -->
         <div class="package-grid" id="package-cards-container">
@@ -136,33 +168,116 @@
         </div>
 
         <div class="customization-grid">
-          <!-- Players Count & Child Info -->
+          <!-- Players Count & Universe-Specific Participant Details -->
           <div class="counter-card">
-            <label class="form-label" data-i18n="playersCountLabel">Nombre de participants :</label>
+            <label class="form-label" id="players-main-label" data-i18n="playersCountLabel">Nombre de participants :</label>
             <div class="counter-row">
-              <span style="font-size:0.9rem; color:var(--text-secondary);">Nombre d'enfants prévus :</span>
+              <span id="players-row-subtitle" style="font-size:0.9rem; color:var(--text-secondary);">Nombre d'enfants prévus :</span>
               <div class="counter-controls">
-                <button type="button" class="counter-btn" id="btn-dec-players">-</button>
+                <button type="button" class="counter-btn" id="btn-dec-players" aria-label="Moins">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
                 <span class="counter-val" id="players-count-val">10</span>
-                <button type="button" class="counter-btn" id="btn-inc-players">+</button>
+                <button type="button" class="counter-btn" id="btn-inc-players" aria-label="Plus">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Option Anniversaires : Parents Joueurs (Section 2, page 6) -->
+            <div id="playing-parents-box" style="margin-top:14px; padding:12px 14px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem; color:var(--text-white);">Option : Parents qui jouent aussi</div>
+                  <div style="font-size:0.75rem; color:var(--text-secondary);">+12 € / parent joueur (modifiable via votre lien hebdomadaire)</div>
+                </div>
+                <div class="counter-controls">
+                  <button type="button" class="counter-btn" id="btn-dec-parents" aria-label="Moins">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <span class="counter-val" id="playing-parents-val" style="min-width:26px; font-size:1.05rem;">0</span>
+                  <button type="button" class="counter-btn" id="btn-inc-parents" aria-label="Plus">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Écoles : Accompagnateurs Gratuits (Section 5.8, page 14) -->
+            <div id="school-chaperones-box" style="display:none; margin-top:14px; padding:12px 14px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem; color:#059669;">Accompagnateurs & Professeurs (GRATUITS)</div>
+                  <div style="font-size:0.75rem; color:var(--text-secondary);">Encodés séparément · Jamais facturés (0 €)</div>
+                </div>
+                <div class="counter-controls">
+                  <button type="button" class="counter-btn" id="btn-dec-chaperones" aria-label="Moins">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <span class="counter-val" id="school-chaperones-val" style="min-width:26px; font-size:1.05rem;">3</span>
+                  <button type="button" class="counter-btn" id="btn-inc-chaperones" aria-label="Plus">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parties Libres : Répartition Adultes / Enfants obligatoire & Règle 0 enfant si Team Building (Section 1, page 5) -->
+            <div id="freeplay-adults-children-box" style="display:none; margin-top:14px; padding:12px 14px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:12px;">
+              <div style="font-weight:700; font-size:0.84rem; color:var(--text-white); margin-bottom:8px;">Répartition obligatoire (Parties de jeux) :</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">Nombre d'adultes *</label>
+                  <input type="number" id="input-freeplay-adults" class="form-input" value="6" min="0" max="44">
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">Nombre d'enfants *</label>
+                  <input type="number" id="input-freeplay-children" class="form-input" value="4" min="0" max="44">
+                </div>
+              </div>
+              <div id="weekday-tb-adults-only-msg" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(217,119,6,0.14); border:1px solid rgba(217,119,6,0.4); color:var(--laser-amber); font-size:0.76rem; font-weight:700;">
+                Ce créneau en semaine comporte déjà un Team Building : réservé aux adultes (0 enfant autorisé).
+              </div>
+            </div>
+
+            <!-- Team Building : Régimes Alimentaires pour la Fiche Cuisine (Section 4.1, page 10) -->
+            <div id="teambuilding-dietary-box" style="display:none; margin-top:16px; padding:14px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:12px;">
+              <div style="font-weight:700; font-size:0.88rem; color:var(--text-white); margin-bottom:4px;">Régimes alimentaires (Fiche Cuisine du jour)</div>
+              <div style="font-size:0.74rem; color:var(--text-secondary); margin-bottom:10px;">Modifiables jusqu'à J-15 ou directement par chaque invité via l'invitation RH.</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">Végétarien (nombre exact)</label>
+                  <input type="number" id="input-tb-vegetarian" class="form-input" value="0" min="0" max="300" placeholder="Ex: 3">
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.75rem;">Halal (% du groupe)</label>
+                  <input type="number" id="input-tb-halal-pct" class="form-input" value="0" min="0" max="100" step="5" placeholder="Ex: 25%">
+                </div>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:0.75rem;">Allergies &amp; remarques (sans gluten, sans porc...)</label>
+                <input type="text" id="input-tb-allergies" class="form-input" placeholder="Ex: 1 sans gluten, 1 allergie fruits à coque">
+              </div>
+              <div style="margin-top:8px; font-size:0.74rem; color:var(--text-secondary);">
+                Information sécurité alimentaire : <button type="button" data-legal-doc="allergens" style="background:none; border:none; padding:0; color:var(--laser-cyan); font-weight:700; text-decoration:underline; cursor:pointer;">Consulter les 14 allergènes (UE 1169/2011) &amp; politique alcool</button>.
               </div>
             </div>
 
             <!-- Birthday Child Fields -->
-            <div id="birthday-child-fields" style="margin-top: 24px;">
+            <div id="birthday-child-fields" style="margin-top: 20px;">
               <div class="form-group">
                 <label class="form-label" data-i18n="childCelebratedName">Prénom de l'enfant qui fête son anniversaire :</label>
                 <input type="text" id="input-child-name" class="form-input" placeholder="Ex: Lucas">
               </div>
               <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:12px;">
                 <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" data-i18n="childrenAgeLabel">Âge fêté :</label>
+                  <label class="form-label" data-i18n="childrenAgeLabel">Âge fêté (min. 7 ans) :</label>
                   <input type="number" id="input-child-age" class="form-input" value="10" min="7" max="17">
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>Date de naissance :</span>
-                    <span style="font-size:0.7rem; color:var(--laser-cyan); font-weight:700;">Cadeau VIP 1 an</span>
+                    <span>Date de naissance (optionnel) :</span>
+                    <span style="font-size:0.7rem; color:var(--laser-cyan); font-weight:700;">RGPD · Consentement parent</span>
                   </label>
                   <input type="date" id="input-child-dob" class="form-input">
                 </div>
@@ -170,14 +285,88 @@
             </div>
           </div>
 
-          <!-- Add-ons Selection -->
+          <!-- Add-ons Selection (Suggested Options per Universe with Badges "Le plus choisi" / "Coup de cœur") -->
           <div class="addons-card">
             <div style="margin-bottom: 14px;">
-              <h3 style="font-size:1.15rem; margin-bottom: 4px;" data-i18n="addonsTitle">Personnalisez votre événement :</h3>
-              <p style="font-size:0.84rem; color:var(--text-muted);" data-i18n="addonsSubtitle">Options et activités complémentaires avec calcul en temps réel.</p>
+              <h3 style="font-size:1.15rem; margin-bottom: 4px;" data-i18n="addonsTitle">Options suggérées pour votre événement :</h3>
+              <p style="font-size:0.84rem; color:var(--text-muted);" data-i18n="addonsSubtitle">Ajoutez en un clic les options utiles à votre formule.</p>
             </div>
 
-            <div class="addons-list">
+            <!-- B2B Team Building Specific Options (Section 4.1 & Annexe 8) -->
+            <div id="b2b-addons-list" style="display:none; flex-direction:column; gap:10px; margin-bottom:12px;">
+              <div class="addon-row" id="addon-b2b-photobooth">
+                <div class="addon-info">
+                  <div class="addon-head-row">
+                    <span class="addon-name">Photobooth Souvenir Entreprise <span class="badge badge-cyan" style="font-size:0.65rem; margin-left:6px;">Le plus choisi</span></span>
+                    <span class="addon-price-badge" id="addon-photobooth-price">+200 € forfait</span>
+                  </div>
+                  <span class="addon-sub">Borne photo instantanée avec cadre au logo de votre entreprise (200 € dîner / 100 € formule courte)</span>
+                </div>
+                <div class="custom-chk"></div>
+              </div>
+
+              <div class="addon-row" id="addon-b2b-dj">
+                <div class="addon-info">
+                  <div class="addon-head-row">
+                    <span class="addon-name">Animation DJ Privé (Formules dîner uniquement)</span>
+                    <span class="addon-price-badge">+400 € forfait</span>
+                  </div>
+                  <span class="addon-sub">Soirée dansante privée avec DJ professionnel et sonorisation complète</span>
+                </div>
+                <div class="custom-chk"></div>
+              </div>
+
+              <div class="addon-row" id="addon-b2b-quiz">
+                <div class="addon-info">
+                  <div class="addon-head-row">
+                    <span class="addon-name">Pack Quiz Musical / Jukebox / Karaoké <span class="badge badge-pink" style="font-size:0.65rem; margin-left:6px;">Coup de cœur</span></span>
+                    <span class="addon-price-badge">+10 € / pers. / h</span>
+                  </div>
+                  <span class="addon-sub">Buzzers interactifs, blind test musical et karaoké d'équipe</span>
+                </div>
+                <div class="custom-chk"></div>
+              </div>
+
+              <div class="addon-row" id="addon-b2b-beerwine">
+                <div class="addon-info">
+                  <div class="addon-head-row">
+                    <span class="addon-name">Forfait Bière &amp; Vin à volonté (Formules dîner)</span>
+                    <span class="addon-price-badge">+12 € / pers.</span>
+                  </div>
+                  <span class="addon-sub">Sélection de bières belges au fût et vins pendant le repas (TVA 21%)</span>
+                </div>
+                <div class="custom-chk"></div>
+              </div>
+
+              <div class="addon-row" id="addon-b2b-kermis">
+                <div class="addon-info">
+                  <div class="addon-head-row">
+                    <span class="addon-name">Option Kermis Pizza &amp; Nems</span>
+                    <span class="addon-price-badge">+7 € / pers.</span>
+                  </div>
+                  <span class="addon-sub">Assortiment chaud de pizzas et nems servis en salle entre deux sessions (TVA 12%)</span>
+                </div>
+                <div class="custom-chk"></div>
+              </div>
+
+              <div class="addon-row" id="addon-b2b-hour">
+                <div class="addon-info">
+                  <div class="addon-head-row">
+                    <span class="addon-name">Heure supplémentaire salle &amp; privatisation</span>
+                    <span class="addon-price-badge">+7 € / pers. / h</span>
+                  </div>
+                  <span class="addon-sub">Prolongation de l'événement et encadrement d'une heure complémentaire (TVA 6%)</span>
+                </div>
+                <div class="custom-chk"></div>
+              </div>
+
+              <div style="padding:10px 12px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:10px;">
+                <label for="input-b2b-custom-line" class="form-label" style="font-size:0.78rem; margin-bottom:4px;">Option ou besoin sur-mesure (inclus dans votre devis) :</label>
+                <input type="text" id="input-b2b-custom-line" class="form-input" maxlength="160" placeholder="Ex: Micro &amp; projecteur conférence, trophées personnalisés, cocktail d'accueil...">
+              </div>
+            </div>
+
+            <div class="addons-list" id="b2c-addons-list">
               <!-- Addon 1: Extra Laser Game -->
               <div class="addon-row" id="addon-laser" data-addon="extra_laser">
                 <div class="addon-thumb-wrap">
@@ -336,7 +525,7 @@
                   <div class="form-group" style="margin:0; position:relative;">
                     <label class="form-label" style="font-size:0.8rem;" data-i18n="invoiceCompanyName">Nom de la société / Raison sociale *</label>
                     <input type="text" id="input-invoice-company" class="form-input" placeholder="Ex: Acme Solutions SPRL" autocomplete="off">
-                    <div id="invoice-company-suggestions" style="display:none; position:absolute; top:calc(100% + 2px); left:0; right:0; z-index:100; background:#0c172e; border:1px solid rgba(0,240,255,0.4); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,0.7); max-height:220px; overflow-y:auto;"></div>
+                    <div id="invoice-company-suggestions" style="display:none; position:absolute; top:calc(100% + 2px); left:0; right:0; z-index:100; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; box-shadow:0 12px 30px rgba(15,23,42,0.12); max-height:220px; overflow-y:auto;"></div>
                   </div>
                   <div class="form-group" style="margin:0;">
                     <label class="form-label" style="font-size:0.8rem;" data-i18n="invoiceVatNumber">Numéro de TVA / Entreprise *</label>
@@ -357,87 +546,186 @@
                   <input type="text" id="input-invoice-address" class="form-input" placeholder="Avenue Louise 149, 1050 Bruxelles (Belgique)">
                 </div>
 
-                <div class="form-group" style="margin:0;">
+                <div class="form-group" style="margin-bottom:10px;">
                   <label class="form-label" style="font-size:0.8rem;" data-i18n="invoicePo">Bon de commande / Référence PO (optionnel)</label>
-                  <input type="text" id="input-invoice-po" class="form-input" placeholder="Ex: PO-2026-LM042">
+                  <input type="text" id="input-invoice-po" class="form-input" placeholder="Ex: PO-2026-LM042 (ou à encoder via le lien reçu avant J-15)">
+                </div>
+
+                <!-- B2B Budget Limité : Aucun supplément sur place (Section 5.3, page 12) -->
+                <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.25); border-radius:10px; cursor:pointer; font-size:0.8rem;">
+                  <input type="checkbox" id="input-b2b-budget-limited" style="width:18px; height:18px; accent-color:#ef4444;">
+                  <div>
+                    <strong style="color:var(--text-white);">Option « Budget limité : aucun supplément le jour J »</strong>
+                    <div style="font-size:0.73rem; color:var(--text-secondary);">Marqué clairement à l'accueil et au bar : rien ne sera servi en dehors de la formule réservée.</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Section 6 bis: Bons Cadeaux & Bon Bongo -->
+            <div style="margin-top:12px; margin-bottom:14px; padding:12px 14px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:0.82rem; font-weight:700; color:var(--text-white); display:inline-flex; align-items:center; gap:6px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--laser-cyan)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                  <span>Bon cadeau Laser Magic ou chèque Bongo :</span>
+                </span>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--laser-amber); cursor:pointer;">
+                  <input type="checkbox" id="input-has-bongo" style="width:16px; height:16px; accent-color:var(--laser-amber);">
+                  <span>J'ai un bon Bongo (vérifié sur place)</span>
+                </label>
+              </div>
+              <input type="text" id="input-gift-voucher-code" class="form-input" placeholder="Code bon cadeau (ex: BON-2026-XXXX) ou code Bongo" style="margin-top:8px;">
+              <div style="margin-top:6px; font-size:0.74rem; color:var(--text-secondary);">
+                Pas encore de bon ? <a href="./vouchers.html" target="_blank" style="color:var(--laser-cyan); font-weight:700; text-decoration:underline;">Acheter un bon cadeau / EVG en ligne</a>
+              </div>
+            </div>
+
+            <!-- B2C Payment & Deposit Options (Anniversaires & Particuliers : Acompte fixe 20 €) -->
+            <div id="b2c-payment-section">
+              <label class="form-label" style="margin-top: 14px;">Mode de règlement (Particuliers) :</label>
+              <div class="payment-toggle" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px;">
+                <div class="pay-card-opt active" id="pay-opt-bancontact" data-method="bancontact">
+                  <div class="pay-card-opt-title">Bancontact</div>
+                  <div class="pay-card-opt-desc">App Payconiq / Carte</div>
+                </div>
+                <div class="pay-card-opt" id="pay-opt-payconiq" data-method="payconiq">
+                  <div class="pay-card-opt-title">Payconiq</div>
+                  <div class="pay-card-opt-desc">Scan QR mobile</div>
+                </div>
+                <div class="pay-card-opt" id="pay-opt-stripe" data-method="stripe">
+                  <div class="pay-card-opt-title">Carte Visa/MC</div>
+                  <div class="pay-card-opt-desc">Paiement sécurisé</div>
+                </div>
+              </div>
+
+              <!-- Deposit Amount Toggle (Acompte fixe 20 € vs Totalité 100%) -->
+              <div id="deposit-amount-selection" style="margin-top:14px;">
+                <label class="form-label">Montant à régler en ligne :</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <div class="pay-card-opt active" id="deposit-mode-30" style="padding:10px 12px;">
+                    <div class="pay-card-opt-title" style="font-size:0.88rem;" id="deposit-fixed-title">Acompte fixe 20,00 €</div>
+                    <div class="pay-card-opt-desc" id="deposit-30-val">Solde recalculé sur place le jour J</div>
+                  </div>
+                  <div class="pay-card-opt" id="deposit-mode-100" style="padding:10px 12px;">
+                    <div class="pay-card-opt-title" style="font-size:0.88rem;">Totalité 100%</div>
+                    <div class="pay-card-opt-desc" id="deposit-100-val">Tout réglé à l'avance</div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Payment & Deposit Options -->
-            <label class="form-label" style="margin-top: 18px;">Mode de règlement :</label>
-            <div class="payment-toggle" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px;">
-              <div class="pay-card-opt active" id="pay-opt-bancontact" data-method="bancontact">
-                <div class="pay-card-opt-title">Bancontact</div>
-                <div class="pay-card-opt-desc">App Payconiq / Carte</div>
+            <!-- B2B & School Payment / Instant Quote Options (Section 5: ZÉRO paiement carte en ligne) -->
+            <div id="b2b-payment-section" style="display:none; margin-top:14px;">
+              <div id="b2b-schedule-dynamic" style="padding:12px 14px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:12px; margin-bottom:12px;">
+                <div style="font-weight:800; font-size:0.86rem; color:var(--laser-cyan); margin-bottom:4px;">
+                  Facturation Entreprise &amp; École (Aucun paiement par carte en ligne)
+                </div>
+                <div id="b2b-schedule-dynamic-body" style="font-size:0.76rem; color:var(--text-secondary); line-height:1.45;">
+                  • <strong>&gt; 30 jours avant</strong> : Facture d'acompte de 30 % par virement (communication structurée BNP Paribas Fortis).<br>
+                  • <strong>À J-18</strong> : Vous recevrez automatiquement un lien pour confirmer votre nombre définitif.<br>
+                  • <strong>À J-15</strong> : Le nombre est figé (baisse max. 20 %) et la facture finale part automatiquement via <strong>Peppol / PDF</strong>.
+                </div>
               </div>
-              <div class="pay-card-opt" id="pay-opt-payconiq" data-method="payconiq">
-                <div class="pay-card-opt-title">Payconiq</div>
-                <div class="pay-card-opt-desc">Scan QR mobile</div>
+
+              <label class="form-label">Choix de validation B2B / École :</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <div class="pay-card-opt active" id="b2b-mode-invoice" data-b2b-mode="invoice" style="padding:10px 12px;">
+                  <div class="pay-card-opt-title" style="font-size:0.86rem;">1. Réservation Ferme (Facture / PO)</div>
+                  <div class="pay-card-opt-desc">Facture Peppol par virement ou paiement sur place</div>
+                </div>
+                <div class="pay-card-opt" id="b2b-mode-quote" data-b2b-mode="quote_option" style="padding:10px 12px;">
+                  <div class="pay-card-opt-title" style="font-size:0.86rem;">2. Devis Instantané + Option 7 Jours</div>
+                  <div class="pay-card-opt-desc">Bloque votre créneau 1 semaine & PDF TVA 6/12/21%</div>
+                </div>
               </div>
-              <div class="pay-card-opt" id="pay-opt-stripe" data-method="stripe">
-                <div class="pay-card-opt-title">Carte Visa/MC</div>
-                <div class="pay-card-opt-desc">Paiement Stripe</div>
+
+              <button type="button" class="btn btn-secondary" id="btn-download-instant-quote-pdf" style="width:100%; justify-content:center; margin-top:6px; min-height:44px; border-color:var(--laser-cyan); color:var(--laser-cyan); display:inline-flex; align-items:center; gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Télécharger / Imprimer le Devis Instantané PDF (TVA ventilée 6% / 12% / 21%)</span>
+              </button>
+            </div>
+
+            <!-- Mandatory Explanatory Rules & Belgian Legal Consents Box (CDE Art. VI.45 / VI.53 12° / VI.83 + RGPD) -->
+            <div id="mandatory-rules-box" style="margin-top:16px; padding:14px; background:var(--bg-surface); border:1px solid var(--border-medium); border-radius:12px; font-size:0.78rem; color:var(--text-secondary); line-height:1.48;">
+              <div style="font-weight:700; color:var(--text-white); margin-bottom:6px; font-size:0.84rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                <span style="display:inline-flex; align-items:center; gap:6px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--laser-cyan)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span>Informations contractuelles &amp; légales (Belgique) :</span>
+                </span>
+                <button type="button" data-legal-doc="allergens" style="background:none; border:none; padding:0; color:var(--laser-cyan); font-size:0.74rem; font-weight:700; text-decoration:underline; cursor:pointer;">Allergènes (UE 1169/2011) &amp; Alcool</button>
               </div>
-              <div class="pay-card-opt" id="pay-opt-onsite" data-method="onsite">
-                <div class="pay-card-opt-title">Sur place</div>
-                <div class="pay-card-opt-desc">Validation portail</div>
+              <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                <li><strong>Comment modifier le nombre de participants :</strong> Via votre lien personnel envoyé chaque semaine (jusqu'à <strong>J-7</strong> anniversaires / <strong>J-15</strong> buffets &amp; B2B). Marge : 3 enfants en moins la dernière semaine + 2 le jour J (respect du minimum formule, dès 8 enfants).</li>
+                <li><strong>Sécurité, arrivée &amp; nourriture :</strong> Arrivée 15 min avant, baskets obligatoires, âge min. 7 ans, enfants sous responsabilité parentale. Aucune nourriture, boisson ni gourde extérieure (y compris gâteau). Château gonflable (avr–oct) : bracelet jaune (+2 €/pers.).</li>
+                <li><strong>Annulation &amp; Réciprocité (Art. VI.83 CDE) :</strong> Annulation par e-mail ; moins de 72 h ou absence = 100 % facturé (hors force majeure). <em>Réciprocité :</em> si KDS Vilvoorde BV annule (hors force majeure), remboursement intégral + indemnité équivalente.</li>
+                <li><strong>Absence de rétractation (Art. VI.53, 12° CDE) :</strong> Les réservations de loisirs à date fixe ne bénéficient pas du droit de rétractation de 14 jours (les bons cadeaux en ligne conservent 14 jours de rétractation).</li>
+              </ul>
+
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:8px;">
+                <label style="display:flex; align-items:flex-start; gap:9px; color:var(--text-white); font-weight:700; cursor:pointer;">
+                  <input type="checkbox" id="input-mandatory-cgv" style="width:18px; height:18px; margin-top:1px; accent-color:var(--laser-cyan); flex-shrink:0;">
+                  <span>
+                    J'ai lu et j'accepte les
+                    <button type="button" data-legal-doc="cgv" style="background:none; border:none; padding:0; color:var(--laser-cyan); font:inherit; text-decoration:underline; cursor:pointer;">Conditions Générales (CGV)</button>,
+                    la <button type="button" data-legal-doc="privacy" style="background:none; border:none; padding:0; color:var(--laser-cyan); font:inherit; text-decoration:underline; cursor:pointer;">Politique de Confidentialité (RGPD)</button>
+                    et l'<button type="button" data-legal-doc="withdrawal" style="background:none; border:none; padding:0; color:var(--laser-cyan); font:inherit; text-decoration:underline; cursor:pointer;">exception légale au droit de rétractation</button>. *
+                  </span>
+                </label>
+
+                <label id="gdpr-art9-consent-row" style="display:flex; align-items:flex-start; gap:9px; color:var(--text-primary); font-weight:600; cursor:pointer;">
+                  <input type="checkbox" id="input-gdpr-art9-consent" style="width:18px; height:18px; margin-top:1px; accent-color:var(--laser-cyan); flex-shrink:0;">
+                  <span>
+                    Je confirme être majeur(e) / parent autorisé (Art. 7 Loi 30/07/2018) et consens explicitement (Art. 9 RGPD) au traitement des éventuelles allergies et choix alimentaires pour la préparation sécurisée de l'événement. *
+                  </span>
+                </label>
+
+                <label style="display:flex; align-items:flex-start; gap:9px; color:var(--text-secondary); cursor:pointer;">
+                  <input type="checkbox" id="input-marketing-optin" style="width:18px; height:18px; margin-top:1px; accent-color:var(--laser-cyan); flex-shrink:0;">
+                  <span>
+                    <strong>(Optionnel)</strong> J'accepte de recevoir l'offre anniversaire (-15%), des messages saisonniers et notifications WhatsApp/e-mail de Laser Magic (désinscription possible à tout moment).
+                  </span>
+                </label>
               </div>
             </div>
 
-            <!-- Deposit Amount Toggle (30% vs 100%) -->
-            <div id="deposit-amount-selection" style="margin-top:14px;">
-              <label class="form-label">Montant à régler en ligne :</label>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <div class="pay-card-opt active" id="deposit-mode-30" style="padding:10px 12px;">
-                  <div class="pay-card-opt-title" style="font-size:0.88rem;">Acompte 30%</div>
-                  <div class="pay-card-opt-desc" id="deposit-30-val">Bloque votre créneau</div>
-                </div>
-                <div class="pay-card-opt" id="deposit-mode-100" style="padding:10px 12px;">
-                  <div class="pay-card-opt-title" style="font-size:0.88rem;">Totalité 100%</div>
-                  <div class="pay-card-opt-desc" id="deposit-100-val">Tout réglé à l'avance</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Payment Method Explanations -->
+            <!-- Payment Method Explanations (hidden in B2B mode) -->
             <div id="payment-method-details" style="margin-top: 14px; background:var(--bg-surface); padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-medium);">
               <div id="bancontact-desc" style="display:block; font-size:0.85rem; color:var(--text-secondary);">
                 <div style="font-weight:700; color:var(--laser-cyan); margin-bottom:4px; display:flex; align-items:center; gap:6px;">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                  <span>Paiement Bancontact Belgique</span>
+                  <span>Paiement Bancontact Belgique (Acompte fixe 20 €)</span>
                 </div>
-                <span>Vous serez invité à valider avec votre application bancaire (KBC, Belfius, BNP Paribas Fortis, ING) ou carte Bancontact.</span>
+                <span>Vous serez redirigé vers la passerelle bancaire sécurisée (Bancontact / KBC / Belfius / BNP Paribas Fortis / ING) pour valider avec authentification forte (PSD2/SCA).</span>
               </div>
               <div id="payconiq-desc" style="display:none; font-size:0.85rem; color:var(--text-secondary);">
                 <div style="font-weight:700; color:#ff0055; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/></svg>
                   <span>Payconiq by Bancontact</span>
                 </div>
-                <span>Un QR Code dynamique s'affichera pour un scan immédiat avec l'application Payconiq.</span>
+                <span>Un QR Code dynamique sécurisé s'affichera via la passerelle de paiement agréée pour validation mobile immédiate.</span>
               </div>
-              <div id="stripe-card-mock" style="display:none;">
-                <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+              <div id="stripe-desc" style="display:none; font-size:0.85rem; color:var(--text-secondary);">
+                <div style="font-weight:700; color:var(--laser-cyan); margin-bottom:4px; display:flex; align-items:center; gap:6px;">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                  <span>Paiement CB Sécurisé par Stripe</span>
+                  <span>Paiement Carte Bancaire Sécurisé (Visa / Mastercard · PSD2/3DS2)</span>
                 </div>
-                <input type="text" class="form-input" placeholder="4242 •••• •••• 4242" value="•••• •••• •••• 4242" readonly style="letter-spacing:0.08em; background:var(--bg-card); font-variant-numeric:normal; font-family:var(--font-sans);">
+                <span>Aucune coordonnée bancaire n'est saisie ou stockée sur nos serveurs : le règlement s'effectue exclusivement sur la page chiffrée du prestataire agréé (PCI-DSS).</span>
               </div>
               <div id="onsite-desc" style="display:none; font-size:0.85rem; color:var(--text-secondary);">
-                <div style="font-weight:700; color:var(--laser-amber); margin-bottom:4px;">Règlement le jour J au centre</div>
-                <span>Votre réservation nécessite une validation d'engagement via le portail client envoyé par WhatsApp et e-mail.</span>
+                <div style="font-weight:700; color:var(--laser-amber); margin-bottom:4px;">Règlement le jour J au centre (Caisse POSGARD)</div>
+                <span>Votre réservation nécessite une validation via le portail client et sera encaissée au comptoir sur caisse certifiée POSGARD (ticket TVA / facture).</span>
               </div>
             </div>
           </div>
 
-          <!-- Order Summary Card -->
+          <!-- Order Summary & Split VAT Card -->
           <div class="order-summary-card">
-            <h3 style="font-size:1.2rem; margin-bottom:16px;" data-i18n="orderSummary">Récapitulatif de la réservation</h3>
+            <h3 style="font-size:1.2rem; margin-bottom:16px;" data-i18n="orderSummary">Récapitulatif & Ventilation TVA</h3>
             <div id="order-summary-details">
               <!-- Injected via JavaScript -->
             </div>
-            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:18px;" data-i18n="termsAgree">
-              J'accepte les conditions de réservation (annulation sans frais jusqu'à 72h avant l'événement).
+            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:18px;" id="order-summary-footnote">
+              KDS Vilvoorde BV · Leuvensesteenweg 331, 1800 Vilvoorde · TVA BE0632827109
             </p>
           </div>
         </div>
@@ -495,7 +783,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
         <span data-i18n="cancel">Retour</span>
       </button>
-      <button type="button" class="btn btn-primary btn-lg" id="btn-next-step">
+      <button type="button" class="btn btn-primary" id="btn-next-step">
         <span>Suivant</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
@@ -503,10 +791,10 @@
   </div>
 
   <!-- MODAL: Client Email Preview -->
-  <div class="modal-overlay" id="widget-email-modal" style="display:none; position:fixed; inset:0; background:rgba(4,7,15,0.85); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center;">
-    <div style="background:var(--bg-surface); border:1px solid var(--border-medium); border-radius:var(--radius-lg); width:95%; max-width:640px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.7);">
+  <div class="modal-overlay" id="widget-email-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.45); backdrop-filter:blur(6px); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:var(--bg-surface); border:1px solid var(--border-medium); border-radius:var(--radius-lg); width:95%; max-width:640px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow: 0 24px 60px rgba(15,23,42,0.2);">
       <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--border-subtle);">
-        <h3 style="margin:0; font-size:1.1rem; color:#fff;" data-i18n="btnPreviewEmail">Aperçu de votre e-mail de confirmation</h3>
+        <h3 style="margin:0; font-size:1.1rem; color:var(--text-white);" data-i18n="btnPreviewEmail">Aperçu de votre e-mail de confirmation</h3>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-widget-email" style="padding:6px 10px; cursor:pointer;" aria-label="Fermer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>

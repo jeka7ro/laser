@@ -139,9 +139,12 @@ function extractChildFromData(birthdayStr, notesStr) {
   if (birthdayStr && birthdayStr.length >= 4) {
     const parsedDate = new Date(birthdayStr);
     if (!isNaN(parsedDate.getTime())) {
-      childDob = parsedDate.toISOString().split('T')[0];
+      const y = parsedDate.getFullYear();
+      const m = String(parsedDate.getMonth() + 1).padStart(2, '0');
+      const d = String(parsedDate.getDate()).padStart(2, '0');
+      childDob = `${y}-${m}-${d}`;
       const birthYear = parsedDate.getFullYear();
-      childAge = Math.max(1, 2026 - birthYear);
+      childAge = Math.max(1, new Date().getFullYear() - birthYear);
     }
   }
 

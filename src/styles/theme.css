@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+/* Self-hosted system-ui typography stack (GDPR: zero external Google Fonts IP leak) */
 
 :root {
   /* Color Palette */
@@ -59,7 +59,7 @@
   /* Fonts - Premium Humanist Typography (Plus Jakarta Sans) */
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Plus Jakarta Sans', sans-serif;
+  --tabular-nums: 'Plus Jakarta Sans', sans-serif;
 
   /* Transitions */
   --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -414,13 +414,13 @@ h1, h2, h3, h4, h5, h6 {
 input[type="date"],
 input[type="time"],
 input[type="datetime-local"] {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font-sans) !important;
-  font-size: 0.92rem !important;
-  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
   font-variant-numeric: normal !important;
   font-feature-settings: "tnum" 0 !important;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
 }
 
 input[type="date"]::-webkit-datetime-edit,
@@ -435,7 +435,8 @@ input[type="time"]::-webkit-datetime-edit-text,
 input[type="time"]::-webkit-datetime-edit-hour-field,
 input[type="time"]::-webkit-datetime-edit-minute-field {
   font-family: var(--font-sans) !important;
-  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
   font-variant-numeric: normal !important;
   font-feature-settings: "tnum" 0 !important;
   letter-spacing: normal !important;

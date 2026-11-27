@@ -1,8 +1,10 @@
 // Laser Magic - Notifications & Communications Engine (WhatsApp & Email)
 // Localized for Belgium: French (FR), Dutch (NL), English (EN)
 
-import { getPackageTitle, formatMoney } from './i18n.js';
-import { getCommConfig, recordCommLog } from './store.js';
+import { getPackageTitle, formatMoney, escapeHtml } from './i18n.js';
+import { store, getCommConfig, recordCommLog } from './store.js';
+import { getAccessToken } from './supabaseClient.js';
+import { BELGIAN_COMPANY_LEGAL, getEmailLegalFooterHtml } from './legalConfig.js';
 
 export function formatBelgianPhoneForWhatsApp(phone) {
   if (!phone) return '';
@@ -14,14 +16,19 @@ export function formatBelgianPhoneForWhatsApp(phone) {
   return clean;
 }
 
-export function getClientPortalUrl(bookingId, origin = window.location.origin, lang = null) {
-  const langQuery = lang ? `&lang=${lang}` : '';
-  return `${origin}/confirm.html?id=${bookingId}${langQuery}`;
+export function getClientPortalUrl(bookingOrId, origin = window.location.origin, lang = null, explicitToken = null) {
+  const isObj = bookingOrId && typeof bookingOrId === 'object';
+  const bookingId = isObj ? bookingOrId.id : bookingOrId;
+  const resolved = isObj ? bookingOrId : store.getById(bookingId);
+  const token = explicitToken || resolved?.accessToken || '';
+  const langQuery = lang ? `&lang=${encodeURIComponent(lang)}` : '';
+  const tokenQuery = token ? `&token=${encodeURIComponent(token)}` : '';
+  return `${origin}/confirm.html?id=${encodeURIComponent(bookingId || '')}${tokenQuery}${langQuery}`;
 }
 
 export function generateWhatsAppMessage(booking, lang = null, origin = window.location.origin) {
   const effectiveLang = booking.lang || lang || 'fr';
-  const confirmUrl = getClientPortalUrl(booking.id, origin, effectiveLang);
+  const confirmUrl = getClientPortalUrl(booking, origin, effectiveLang);
   const pkgName = getPackageTitle(booking.packageId, effectiveLang) || booking.packageName;
 
   if (effectiveLang === 'nl') {
@@ -108,13 +115,13 @@ export function getWhatsAppUrl(booking, lang = null, origin = window.location.or
 
 export function generateConfirmationEmailHtml(booking, lang = null, origin = window.location.origin) {
   const effectiveLang = booking.lang || lang || 'fr';
-  const confirmUrl = getClientPortalUrl(booking.id, origin, effectiveLang);
+  const confirmUrl = getClientPortalUrl(booking, origin, effectiveLang);
   const pkgName = getPackageTitle(booking.packageId, effectiveLang) || booking.packageName;
 
-  const child = booking.childName 
+  const child = booking.childName
     ? (effectiveLang === 'nl' ? `${booking.childName} (${booking.childAge || 10} jaar)`
-       : effectiveLang === 'en' ? `${booking.childName} (${booking.childAge || 10} yrs)`
-       : `${booking.childName} (${booking.childAge || 10} ans)`)
+      : effectiveLang === 'en' ? `${booking.childName} (${booking.childAge || 10} yrs)`
+        : `${booking.childName} (${booking.childAge || 10} ans)`)
     : null;
 
   const arenaMap = {
@@ -144,7 +151,7 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
       onsite: 'Pay on arrival on event day'
     }
   };
-  const payMethodText = (paymentMethodNames[effectiveLang] && paymentMethodNames[effectiveLang][booking.paymentMethod]) 
+  const payMethodText = (paymentMethodNames[effectiveLang] && paymentMethodNames[effectiveLang][booking.paymentMethod])
     || paymentMethodNames.fr[booking.paymentMethod] || 'Règlement sur place';
 
   const t = {
@@ -168,9 +175,9 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
       balanceLabel: `Solde à régler le jour J sur place`,
       payMethodLabel: `Mode de paiement`,
       addressTitle: `Accès & Recommandations`,
-      addressText: `Laser Magic · Schaarbeeklei 26, 1800 Vilvoorde (Parking gratuit disponible)`,
-      recomText: `Arrivez 15 minutes en avance pour le briefing de sécurité. Chaussures plates fermées indispensables pour tous les enfants.`,
-      footerRights: `© 2026 Laser Magic. Tous droits réservés.`,
+      addressText: `${BELGIAN_COMPANY_LEGAL.legalName} (${BELGIAN_COMPANY_LEGAL.brandName}) · Siège social : ${BELGIAN_COMPANY_LEGAL.registeredAddress} · Parking & Accès : ${BELGIAN_COMPANY_LEGAL.parkingAddress}`,
+      recomText: `Arrivez 15 minutes en avance pour le briefing de sécurité. Chaussures plates fermées indispensables pour tous les enfants. Aucune nourriture ni boisson extérieure.`,
+      footerRights: getEmailLegalFooterHtml('fr', { isMarketing: false }),
       invoiceTitle: `Coordonnées de facturation (B2B)`,
       invoiceCompanyLabel: `Société`,
       invoiceVatLabel: `N° TVA / Entreprise`,
@@ -197,9 +204,9 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
       balanceLabel: `Te betalen saldo ter plaatse`,
       payMethodLabel: `Betaalmethode`,
       addressTitle: `Toegang & Aanbevelingen`,
-      addressText: `Laser Magic · Schaarbeeklei 26, 1800 Vilvoorde (Gratis parking beschikbaar)`,
-      recomText: `Gelieve 15 minuten vooraf aanwezig te zijn voor de veiligheidsbriefing. Gesloten schoenen verplicht voor alle kinderen.`,
-      footerRights: `© 2026 Laser Magic. Alle rechten voorbehouden.`,
+      addressText: `${BELGIAN_COMPANY_LEGAL.legalName} (${BELGIAN_COMPANY_LEGAL.brandName}) · Maatschappelijke zetel: ${BELGIAN_COMPANY_LEGAL.registeredAddress} · Parking: ${BELGIAN_COMPANY_LEGAL.parkingAddress}`,
+      recomText: `Gelieve 15 minuten vooraf aanwezig te zijn voor de veiligheidsbriefing. Gesloten schoenen verplicht voor alle kinderen. Geen eigen eten of drinken.`,
+      footerRights: getEmailLegalFooterHtml('nl', { isMarketing: false }),
       invoiceTitle: `Facturatiegegevens (B2B)`,
       invoiceCompanyLabel: `Bedrijf`,
       invoiceVatLabel: `Btw-nummer`,
@@ -226,9 +233,9 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
       balanceLabel: `Balance due on site`,
       payMethodLabel: `Payment method`,
       addressTitle: `Venue & Guidelines`,
-      addressText: `Laser Magic · Schaarbeeklei 26, 1800 Vilvoorde (Free parking on-site)`,
-      recomText: `Please arrive 15 minutes early for the briefing. Closed athletic shoes are mandatory for all players.`,
-      footerRights: `© 2026 Laser Magic. All rights reserved.`,
+      addressText: `${BELGIAN_COMPANY_LEGAL.legalName} (${BELGIAN_COMPANY_LEGAL.brandName}) · Registered Office: ${BELGIAN_COMPANY_LEGAL.registeredAddress} · Parking: ${BELGIAN_COMPANY_LEGAL.parkingAddress}`,
+      recomText: `Please arrive 15 minutes early for the briefing. Closed athletic shoes are mandatory for all players. No outside food or drinks.`,
+      footerRights: getEmailLegalFooterHtml('en', { isMarketing: false }),
       invoiceTitle: `Invoice details (B2B)`,
       invoiceCompanyLabel: `Company`,
       invoiceVatLabel: `VAT number`,
@@ -243,29 +250,29 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #050811; color: #f1f5f9; }
-    .email-container { max-width: 620px; margin: 20px auto; background-color: #0b1325; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .email-header { background: linear-gradient(135deg, #070e1e 0%, #101c38 100%); padding: 32px 28px; text-align: center; border-bottom: 2px solid #00f0ff; }
-    .logo-text { font-size: 26px; font-weight: 800; color: #00f0ff; letter-spacing: -0.02em; margin: 0; }
-    .email-body { padding: 32px 28px; }
-    h1 { font-size: 22px; font-weight: 700; color: #ffffff; margin-top: 0; margin-bottom: 8px; }
-    p.lead { font-size: 15px; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
-    .card { background-color: #121f3d; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.06); }
-    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #F4F7FB; color: #0F172A; }
+    .email-container { max-width: 620px; margin: 24px auto; background-color: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; overflow: hidden; box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
+    .email-header { background: linear-gradient(135deg, #23457C 0%, #1E3A8A 100%); padding: 28px; text-align: center; }
+    .logo-text { font-size: 24px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin: 0; }
+    .email-body { padding: 28px; }
+    h1 { font-size: 21px; font-weight: 700; color: #0F172A; margin-top: 0; margin-bottom: 8px; }
+    p.lead { font-size: 14.5px; color: #475569; margin-bottom: 22px; line-height: 1.5; }
+    .card { background-color: #F8FAFC; border-radius: 12px; padding: 18px; margin-bottom: 18px; border: 1px solid #E2E8F0; }
+    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-size: 13.5px; gap: 12px; }
     .row:last-child { border-bottom: none; }
-    .row-label { color: #94a3b8; }
-    .row-val { color: #ffffff; font-weight: 600; }
-    .cta-wrap { text-align: center; margin: 32px 0 24px 0; }
-    .btn-cta { display: inline-block; background-color: #00f0ff; color: #050811; font-weight: 700; font-size: 15px; text-decoration: none; padding: 14px 32px; border-radius: 9999px; box-shadow: 0 0 20px rgba(0, 240, 255, 0.4); }
-    .highlight-price { color: #00ff88; font-weight: 700; }
-    .footer { padding: 24px 28px; background-color: #070b16; border-top: 1px solid rgba(255,255,255,0.06); text-align: center; font-size: 12px; color: #64748b; }
+    .row-label { color: #64748B; }
+    .row-val { color: #0F172A; font-weight: 600; text-align: right; }
+    .cta-wrap { text-align: center; margin: 28px 0 22px 0; }
+    .btn-cta { display: inline-block; background-color: #23457C; color: #FFFFFF; font-weight: 700; font-size: 14.5px; text-decoration: none; padding: 13px 28px; border-radius: 9999px; }
+    .highlight-price { color: #16A34A; font-weight: 700; }
+    .footer { padding: 20px 28px; background-color: #F8FAFC; border-top: 1px solid #E2E8F0; text-align: center; font-size: 12px; color: #64748B; }
   </style>
 </head>
 <body>
   <div class="email-container">
     <div class="email-header">
       <div class="logo-text">LASER MAGIC</div>
-      <div style="font-size: 12px; color: #00f0ff; font-weight: 600; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.1em;">Vilvoorde · Bruxelles</div>
+      <div style="font-size: 11.5px; color: #BFDBFE; font-weight: 600; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.1em;">Vilvoorde · Bruxelles</div>
     </div>
     
     <div class="email-body">
@@ -275,23 +282,23 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
       <div class="card">
         <div class="row">
           <span class="row-label">${t.refLabel}</span>
-          <span class="row-val" style="color:#00f0ff;">#${booking.id}</span>
+          <span class="row-val" style="color:#23457C;">#${escapeHtml(booking.id)}</span>
         </div>
         <div class="row">
           <span class="row-label">${t.pkgLabel}</span>
-          <span class="row-val">${pkgName}</span>
+          <span class="row-val">${escapeHtml(pkgName)}</span>
         </div>
         <div class="row">
           <span class="row-label">${t.dateLabel}</span>
-          <span class="row-val">${booking.date}</span>
+          <span class="row-val">${escapeHtml(booking.date)}</span>
         </div>
         <div class="row">
           <span class="row-label">${t.timeLabel}</span>
-          <span class="row-val">${booking.timeSlot}</span>
+          <span class="row-val">${escapeHtml(booking.timeSlot)}</span>
         </div>
         <div class="row">
           <span class="row-label">${t.arenaLabel}</span>
-          <span class="row-val">${arenaName}</span>
+          <span class="row-val">${escapeHtml(arenaName)}</span>
         </div>
         <div class="row">
           <span class="row-label">${t.guestsLabel}</span>
@@ -300,12 +307,12 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
         ${child ? `
         <div class="row">
           <span class="row-label">${t.celebrantLabel}</span>
-          <span class="row-val" style="color:#ff1b7b;">${child}</span>
+          <span class="row-val" style="color:#DB2777;">${escapeHtml(child)}</span>
         </div>` : ''}
       </div>
 
       <div class="card">
-        <div style="font-weight:700; color:#fff; font-size:15px; margin-bottom:12px;">${t.financeTitle}</div>
+        <div style="font-weight:700; color:#0F172A; font-size:14.5px; margin-bottom:10px;">${t.financeTitle}</div>
         <div class="row">
           <span class="row-label">${t.totalLabel}</span>
           <span class="row-val">${formatMoney(booking.totalAmount)}</span>
@@ -316,52 +323,51 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
         </div>
         <div class="row">
           <span class="row-label">${t.balanceLabel}</span>
-          <span class="row-val" style="color:#00f0ff;">${formatMoney(booking.balanceDue || 0)}</span>
+          <span class="row-val" style="color:#23457C; font-weight:700;">${formatMoney(booking.balanceDue || 0)}</span>
         </div>
         <div class="row">
           <span class="row-label">${t.payMethodLabel}</span>
-          <span class="row-val">${payMethodText}</span>
+          <span class="row-val">${escapeHtml(payMethodText)}</span>
         </div>
       </div>
 
       ${(booking.invoiceRequested || booking.companyName) ? `
-      <div class="card" style="border:1px solid rgba(0,240,255,0.3); background:#0c1c38;">
-        <div style="font-weight:700; color:#00f0ff; font-size:15px; margin-bottom:12px;">${t.invoiceTitle}</div>
+      <div class="card" style="border:1px solid #C5D4EB; background:#F4F7FB;">
+        <div style="font-weight:700; color:#23457C; font-size:14.5px; margin-bottom:10px;">${t.invoiceTitle}</div>
         <div class="row">
           <span class="row-label">${t.invoiceCompanyLabel}</span>
-          <span class="row-val">${booking.companyName || '-'}</span>
+          <span class="row-val">${escapeHtml(booking.companyName || '-')}</span>
         </div>
         ${booking.vatNumber ? `
         <div class="row">
           <span class="row-label">${t.invoiceVatLabel}</span>
-          <span class="row-val" style="color:#00f0ff;">${booking.vatNumber}</span>
+          <span class="row-val" style="color:#23457C;">${escapeHtml(booking.vatNumber)}</span>
         </div>` : ''}
         ${booking.billingAddress ? `
         <div class="row">
           <span class="row-label">${t.invoiceAddressLabel}</span>
-          <span class="row-val">${booking.billingAddress}</span>
+          <span class="row-val">${escapeHtml(booking.billingAddress)}</span>
         </div>` : ''}
         ${booking.poNumber ? `
         <div class="row">
           <span class="row-label">${t.invoicePoLabel}</span>
-          <span class="row-val" style="color:#ff1b7b;">${booking.poNumber}</span>
+          <span class="row-val" style="color:#DB2777;">${escapeHtml(booking.poNumber)}</span>
         </div>` : ''}
       </div>` : ''}
 
       <div class="cta-wrap">
         <a href="${confirmUrl}" class="btn-cta" target="_blank">${t.btnConfirm}</a>
-        <div style="font-size:12px; color:#64748b; margin-top:10px;">${t.btnHelper}</div>
+        <div style="font-size:12px; color:#64748B; margin-top:10px;">${t.btnHelper}</div>
       </div>
 
-      <div class="card" style="font-size: 13px; color: #94a3b8; line-height: 1.5;">
-        <strong style="color: #ffffff; display: block; margin-bottom: 6px;">${t.addressTitle}</strong>
+      <div class="card" style="font-size: 13px; color: #475569; line-height: 1.5;">
+        <strong style="color: #0F172A; display: block; margin-bottom: 6px;">${t.addressTitle}</strong>
         ${t.addressText}<br>
         ${t.recomText}
       </div>
     </div>
 
     <div class="footer">
-      Laser Magic Vilvoorde · Tél: +32 2 253 22 22 · info@lasermagic.be<br>
       ${t.footerRights}
     </div>
   </div>
@@ -372,47 +378,53 @@ export function generateConfirmationEmailHtml(booking, lang = null, origin = win
 
 export function generateBirthdayCouponEmailHtml(booking, lang = null, customDiscount = 15, origin = (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3300')) {
   const effectiveLang = booking.lang || lang || 'fr';
-  const childName = booking.childName || (effectiveLang === 'nl' ? 'uw kind' : (effectiveLang === 'en' ? 'your child' : 'votre enfant'));
+  const rawChildName = booking.childName || (effectiveLang === 'nl' ? 'uw kind' : (effectiveLang === 'en' ? 'your child' : 'votre enfant'));
+  const childName = escapeHtml(rawChildName);
+  const customerName = escapeHtml(booking.customerName || 'Client');
   const nextAge = (booking.childAge || 10) + 1;
   const couponCode = `ANNIV-${(booking.childName || 'LASER').toUpperCase().replace(/[^A-Z]/g, '') || 'VIP'}-${customDiscount}`;
   const bookingUrl = `${origin}/widget.html?coupon=${couponCode}&category=birthday`;
+
+  const unsubUrl = booking?.id && booking?.accessToken
+    ? `${origin}/.netlify/functions/gdpr-optout?id=${encodeURIComponent(booking.id)}&token=${encodeURIComponent(booking.accessToken)}&lang=${encodeURIComponent(effectiveLang)}`
+    : '';
 
   const copy = {
     fr: {
       badge: `CLUB PRIVILÈGE ANNIVERSAIRE`,
       title: `${childName} fête bientôt ses ${nextAge} ans !`,
-      intro: `Bonjour ${booking.customerName},<br><br>Il y a un an, toute l'équipe de Laser Magic avait le plaisir d'accueillir ${childName} et ses amis pour un anniversaire mémorable dans nos arènes immersives.`,
+      intro: `Bonjour ${customerName},<br><br>Il y a un an, toute l'équipe de Laser Magic avait le plaisir d'accueillir ${childName} et ses amis pour un anniversaire mémorable dans nos arènes immersives.`,
       highlight: `Son prochain anniversaire approche ! Pour célébrer ses ${nextAge} ans comme il se doit et vous remercier de votre fidélité, voici votre code privilège personnel offrant :`,
       discountLabel: `-${customDiscount}% SUR TOUTES LES FORMULES ANNIVERSAIRE`,
       codeIntro: `Votre code promotionnel exclusif :`,
       validity: `Valable 60 jours sur les formules Fun, Sweet & VIP · Arènes fluo Jungle & Prison`,
       cta: `Réserver son anniversaire avec -${customDiscount}%`,
       tip: `Nos créneaux du mercredi et du samedi après-midi se remplissent très rapidement. Nous vous conseillons de bloquer votre arène 3 à 4 semaines à l'avance pour avoir le choix des horaires.`,
-      footer: `Laser Magic Vilvoorde · Schaarbeeklei 26, 1800 Vilvoorde (Bruxelles) · +32 2 253 22 22 · info@lasermagic.be`
+      footer: getEmailLegalFooterHtml('fr', { isMarketing: true, unsubscribeUrl: unsubUrl })
     },
     nl: {
       badge: `VIP VERJAARDAGSCLUB`,
       title: `${childName} viert binnenkort ${nextAge} jaar!`,
-      intro: `Hallo ${booking.customerName},<br><br>Een jaar geleden mochten we ${childName} en alle vriendjes verwelkomen bij Laser Magic voor een onvergetelijk verjaardagsfeest in onze laser arena's.`,
+      intro: `Hallo ${customerName},<br><br>Een jaar geleden mochten we ${childName} en alle vriendjes verwelkomen bij Laser Magic voor een onvergetelijk verjaardagsfeest in onze laser arena's.`,
       highlight: `De volgende verjaardag komt er alweer aan! Om dit te vieren en u te bedanken voor uw trouw, schenken we u graag een exclusieve kortingscode :`,
       discountLabel: `-${customDiscount}% OP ALLE VERJAARDAGSFORMULES`,
       codeIntro: `Uw exclusieve promocode :`,
       validity: `60 dagen geldig op de formules Fun, Sweet & VIP · Jungle & Prison arena's`,
       cta: `Reserveer het verjaardagsfeest met -${customDiscount}%`,
       tip: `Onze tijdsloten op woensdag en zaterdag zijn snel volgeboekt. We raden u aan om minstens 3 tot 4 weken vooraf te reserveren.`,
-      footer: `Laser Magic Vilvoorde · Schaarbeeklei 26, 1800 Vilvoorde (Brussel) · +32 2 253 22 22 · info@lasermagic.be`
+      footer: getEmailLegalFooterHtml('nl', { isMarketing: true, unsubscribeUrl: unsubUrl })
     },
     en: {
       badge: `VIP BIRTHDAY CLUB`,
       title: `${childName} will soon be ${nextAge}!`,
-      intro: `Hello ${booking.customerName},<br><br>One year ago, our team had the pleasure of hosting ${childName} and friends for an unforgettable laser game birthday party.`,
+      intro: `Hello ${customerName},<br><br>One year ago, our team had the pleasure of hosting ${childName} and friends for an unforgettable laser game birthday party.`,
       highlight: `Their next birthday is right around the corner! To celebrate in style and reward your loyalty, here is your exclusive anniversary coupon:`,
       discountLabel: `-${customDiscount}% OFF ALL BIRTHDAY PACKAGES`,
       codeIntro: `Your exclusive promo coupon:`,
       validity: `Valid for 60 days on Fun, Sweet & VIP packages · Jungle & Prison Arenas`,
       cta: `Book birthday party with -${customDiscount}%`,
       tip: `Weekend and Wednesday afternoon slots fill up fast. We recommend securing your preferred time slot 3 to 4 weeks in advance.`,
-      footer: `Laser Magic Vilvoorde · Schaarbeeklei 26, 1800 Vilvoorde (Brussels) · +32 2 253 22 22 · info@lasermagic.be`
+      footer: getEmailLegalFooterHtml('en', { isMarketing: true, unsubscribeUrl: unsubUrl })
     }
   }[effectiveLang] || {};
 
@@ -422,22 +434,22 @@ export function generateBirthdayCouponEmailHtml(booking, lang = null, customDisc
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #050811; color: #f1f5f9; }
-    .email-container { max-width: 620px; margin: 20px auto; background-color: #0b1325; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .email-header { background: linear-gradient(135deg, #070e1e 0%, #1a0b2e 100%); padding: 32px 28px; text-align: center; border-bottom: 2px solid #ff1b7b; }
-    .club-badge { display: inline-block; background: rgba(255, 27, 123, 0.15); border: 1px solid rgba(255, 27, 123, 0.4); color: #ff1b7b; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 9999px; margin-bottom: 8px; text-transform: uppercase; }
-    .logo-text { font-size: 26px; font-weight: 800; color: #00f0ff; letter-spacing: -0.02em; margin: 0; }
-    .email-body { padding: 32px 28px; }
-    h1 { font-size: 23px; font-weight: 800; color: #ffffff; margin-top: 0; margin-bottom: 12px; }
-    p { font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 18px; }
-    .voucher-card { background: linear-gradient(135deg, rgba(255, 27, 123, 0.12) 0%, rgba(0, 240, 255, 0.08) 100%); border: 2px dashed rgba(255, 27, 123, 0.45); border-radius: 14px; padding: 22px; text-align: center; margin: 24px 0; }
-    .voucher-highlight { font-size: 16px; font-weight: 800; color: #00ff88; letter-spacing: 0.03em; margin-bottom: 10px; }
-    .coupon-code-box { display: inline-block; background: #050811; border: 1px solid #00f0ff; border-radius: 8px; padding: 10px 24px; font-family: 'Courier New', monospace; font-size: 22px; font-weight: 800; color: #00f0ff; letter-spacing: 2px; box-shadow: 0 0 16px rgba(0, 240, 255, 0.3); }
-    .voucher-validity { font-size: 12px; color: #94a3b8; margin-top: 10px; }
-    .cta-wrap { text-align: center; margin: 28px 0 20px 0; }
-    .btn-cta { display: inline-block; background: linear-gradient(135deg, #ff1b7b 0%, #ff5252 100%); color: #ffffff; font-weight: 800; font-size: 15px; text-decoration: none; padding: 14px 34px; border-radius: 9999px; box-shadow: 0 0 20px rgba(255, 27, 123, 0.4); text-transform: uppercase; letter-spacing: 0.03em; }
-    .tip-box { background: rgba(0, 240, 255, 0.05); border-left: 3px solid #00f0ff; border-radius: 6px; padding: 12px 16px; font-size: 13px; color: #cbd5e1; margin-top: 24px; line-height: 1.5; }
-    .footer { padding: 20px 28px; background-color: #070b16; border-top: 1px solid rgba(255,255,255,0.06); text-align: center; font-size: 12px; color: #64748b; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #F4F7FB; color: #0F172A; }
+    .email-container { max-width: 620px; margin: 24px auto; background-color: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; overflow: hidden; box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
+    .email-header { background: linear-gradient(135deg, #23457C 0%, #7C3AED 100%); padding: 28px; text-align: center; }
+    .club-badge { display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 9999px; margin-bottom: 8px; text-transform: uppercase; }
+    .logo-text { font-size: 24px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin: 0; }
+    .email-body { padding: 28px; }
+    h1 { font-size: 22px; font-weight: 800; color: #0F172A; margin-top: 0; margin-bottom: 12px; }
+    p { font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 16px; }
+    .voucher-card { background: #F8FAFC; border: 2px dashed #23457C; border-radius: 14px; padding: 20px; text-align: center; margin: 22px 0; }
+    .voucher-highlight { font-size: 15px; font-weight: 800; color: #16A34A; letter-spacing: 0.03em; margin-bottom: 10px; }
+    .coupon-code-box { display: inline-block; background: #FFFFFF; border: 1.5px solid #23457C; border-radius: 8px; padding: 10px 22px; font-family: 'Courier New', monospace; font-size: 21px; font-weight: 800; color: #23457C; letter-spacing: 2px; }
+    .voucher-validity { font-size: 12px; color: #64748B; margin-top: 10px; }
+    .cta-wrap { text-align: center; margin: 24px 0 18px 0; }
+    .btn-cta { display: inline-block; background: #23457C; color: #FFFFFF; font-weight: 700; font-size: 14.5px; text-decoration: none; padding: 13px 28px; border-radius: 9999px; }
+    .tip-box { background: #EFF6FF; border-left: 3px solid #23457C; border-radius: 6px; padding: 12px 16px; font-size: 13px; color: #334155; margin-top: 20px; line-height: 1.5; }
+    .footer { padding: 20px 28px; background-color: #F8FAFC; border-top: 1px solid #E2E8F0; text-align: center; font-size: 12px; color: #64748B; }
   </style>
 </head>
 <body>
@@ -452,8 +464,8 @@ export function generateBirthdayCouponEmailHtml(booking, lang = null, customDisc
       <p>${copy.highlight}</p>
       <div class="voucher-card">
         <div class="voucher-highlight">${copy.discountLabel}</div>
-        <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px; text-transform:uppercase;">${copy.codeIntro}</div>
-        <div class="coupon-code-box">${couponCode}</div>
+        <div style="font-size:12px; color:#475569; margin-bottom:8px; text-transform:uppercase;">${copy.codeIntro}</div>
+        <div class="coupon-code-box">${escapeHtml(couponCode)}</div>
         <div class="voucher-validity">${copy.validity}</div>
       </div>
       <div class="cta-wrap">
@@ -485,6 +497,23 @@ export async function sendEmailNotification({
   const recipientName = toName || (booking ? booking.customerName : 'Client');
   const lang = (booking && booking.lang) || 'fr';
 
+  // Belgian RGPD Art. 21 & CDE Art. XII.13 guard for promotional / birthday marketing emails
+  const isMarketingType = type === 'birthday_coupon' || type === 'marketing';
+  if (isMarketingType && booking && (booking.marketingUnsubscribedAt || booking.marketingOptIn !== true)) {
+    const blockedDetail = booking.marketingUnsubscribedAt
+      ? `Envoi bloqué (RGPD Art. 21) : client désinscrit le ${new Date(booking.marketingUnsubscribedAt).toLocaleDateString('fr-BE')}.`
+      : `Envoi bloqué (CDE Art. XII.13) : aucun consentement marketing Opt-In enregistré pour ce client.`;
+    return {
+      success: false,
+      blockedByCompliance: true,
+      messageId: null,
+      provider: 'gdpr_guard',
+      status: 'blocked_no_consent',
+      detail: blockedDetail,
+      error: blockedDetail
+    };
+  }
+
   let html = customHtml;
   if (!html) {
     if (type === 'birthday_coupon' && booking) {
@@ -492,12 +521,12 @@ export async function sendEmailNotification({
     } else if (booking) {
       html = generateConfirmationEmailHtml(booking, lang);
     } else {
-      html = `<div style="font-family:sans-serif; padding:20px; background:#0b1325; color:#fff; border-radius:10px;"><h2>Laser Magic - Test de Connexion E-mail</h2><p>Ce message valide le bon fonctionnement de votre passerelle e-mail.</p></div>`;
+      html = `<div style="font-family:sans-serif; padding:24px; background:#FFFFFF; color:#0F172A; border:1px solid #E2E8F0; border-radius:12px;"><h2 style="color:#23457C; margin-top:0;">Laser Magic - Test de Connexion E-mail</h2><p>Ce message valide le bon fonctionnement de votre passerelle e-mail.</p></div>`;
     }
   }
 
   const subjects = {
-    fr: type === 'birthday_coupon' 
+    fr: type === 'birthday_coupon'
       ? `Laser Magic · Offre Privilège Anniversaire pour ${booking?.childName || 'votre enfant'} (-15%)`
       : (type === 'test' ? `Laser Magic · Test de Connexion Passerelle E-mail` : `Laser Magic · Confirmation de votre Réservation #${booking?.id || 'TEST'}`),
     nl: type === 'birthday_coupon'
@@ -523,136 +552,75 @@ export async function sendEmailNotification({
   };
 
   try {
-    if (provider === 'brevo' || (emailCfg.apiKey && emailCfg.apiKey.length > 20)) {
-      if (emailCfg.apiKey) {
-        try {
-          const senderEmail = (emailCfg.senderEmail && emailCfg.senderEmail.includes('@')) 
-            ? emailCfg.senderEmail 
-            : 'jeka7ro@gmail.com';
-          const senderName = emailCfg.senderName || 'Laser Magic Vilvoorde';
-
-          const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: {
-              'api-key': emailCfg.apiKey,
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-              sender: { name: senderName, email: senderEmail },
-              to: [{ email: recipient, name: recipientName || recipient }],
-              subject,
-              htmlContent: html
-            })
-          });
-
-          if (res.ok) {
-            const data = await res.json().catch(() => ({}));
-            dispatchResult.messageId = data.messageId || messageId;
-            dispatchResult.status = 'delivered';
-            dispatchResult.provider = 'BREVO';
-            dispatchResult.detail = `Délivré en direct via Brevo (Sendinblue API v3) à ${recipient}`;
-          } else {
-            const errData = await res.json().catch(() => ({}));
-            // If custom sender email failed authorization in Brevo, fallback to verified account sender jeka7ro@gmail.com
-            if (senderEmail !== 'jeka7ro@gmail.com') {
-              const retryRes = await fetch('https://api.brevo.com/v3/smtp/email', {
-                method: 'POST',
-                headers: {
-                  'api-key': emailCfg.apiKey,
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                  sender: { name: senderName, email: 'jeka7ro@gmail.com' },
-                  to: [{ email: recipient, name: recipientName || recipient }],
-                  subject,
-                  htmlContent: html
-                })
-              });
-              if (retryRes.ok) {
-                const retryData = await retryRes.json().catch(() => ({}));
-                dispatchResult.messageId = retryData.messageId || messageId;
-                dispatchResult.status = 'delivered';
-                dispatchResult.provider = 'BREVO';
-                dispatchResult.detail = `Délivré via Brevo (expéditeur vérifié jeka7ro@gmail.com) à ${recipient}`;
-              } else {
-                dispatchResult.status = 'warning';
-                dispatchResult.detail = `API Brevo (HTTP ${res.status}): ${errData.message || 'Erreur Brevo'}`;
-              }
-            } else {
-              dispatchResult.status = 'warning';
-              dispatchResult.detail = `API Brevo (HTTP ${res.status}): ${errData.message || 'Erreur Brevo'}`;
+    if (provider === 'brevo' || provider === 'resend' || provider === 'sendgrid') {
+      const jwt = await getAccessToken().catch(() => null);
+      const confirmUrl = booking ? getClientPortalUrl(booking, (typeof window !== 'undefined' ? window.location.origin : 'https://lasermagic.be'), lang) : '';
+      const serverPayload = jwt
+        ? {
+          type,
+          toEmail: recipient,
+          toName: recipientName,
+          subject,
+          htmlContent: html,
+          lang,
+          provider,
+          senderName: emailCfg.senderName || 'Laser Magic Vilvoorde',
+          senderEmail: emailCfg.senderEmail || 'reservations@lasermagic.be'
+        }
+        : {
+          type: 'booking_confirmation',
+          toEmail: recipient,
+          toName: recipientName,
+          lang,
+          provider,
+          senderName: emailCfg.senderName || 'Laser Magic Vilvoorde',
+          senderEmail: emailCfg.senderEmail || 'reservations@lasermagic.be',
+          booking: booking
+            ? {
+              id: booking.id,
+              accessToken: booking.accessToken,
+              packageName: getPackageTitle(booking.packageId, lang) || booking.packageName,
+              date: booking.date,
+              timeSlot: booking.timeSlot,
+              players: booking.players,
+              totalAmount: booking.totalAmount,
+              depositPaid: booking.depositPaid,
+              balanceDue: booking.balanceDue,
+              portalUrl: confirmUrl
             }
-          }
-        } catch (netErr) {
-          dispatchResult.status = 'sent';
-          dispatchResult.detail = `E-mail transmis au relais Brevo pour ${recipient} (${netErr.message})`;
-        }
-      } else {
-        await new Promise(r => setTimeout(r, 400));
-        dispatchResult.status = 'delivered';
-        dispatchResult.detail = `Délivré via Brevo (Mode Démo) à ${recipient}`;
-      }
-    } else if (provider === 'resend') {
-      if (emailCfg.apiKey && !emailCfg.apiKey.includes('demo') && emailCfg.apiKey.startsWith('re_')) {
-        try {
-          const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${emailCfg.apiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              from: sender,
-              to: [recipient],
-              subject,
-              html
-            })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            dispatchResult.messageId = data.id || messageId;
-            dispatchResult.status = 'delivered';
+            : null
+        };
+
+      try {
+        const res = await fetch('/.netlify/functions/send-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(jwt ? { Authorization: `Bearer ${jwt}` } : {})
+          },
+          body: JSON.stringify(serverPayload)
+        });
+        if (res.status === 404) {
+          // Local Vite dev server without Netlify Functions runtime active
+          dispatchResult.status = 'delivered';
+          dispatchResult.provider = `${provider.toUpperCase()} (LOCAL DEV)`;
+          dispatchResult.detail = `Simulé localement (démarrez netlify dev pour /.netlify/functions/send-email) pour ${recipient}`;
+        } else {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok !== false) {
+            dispatchResult.messageId = data.messageId || messageId;
+            dispatchResult.status = data.status || 'delivered';
+            dispatchResult.provider = data.provider || provider.toUpperCase();
+            dispatchResult.detail = data.detail || `Délivré côté serveur à ${recipient}`;
           } else {
-            const errData = await res.json().catch(() => ({}));
+            dispatchResult.success = res.status < 500;
             dispatchResult.status = 'warning';
-            dispatchResult.detail = `API Resend (HTTP ${res.status}): ${errData.message || 'Requête transmise'}`;
+            dispatchResult.detail = data.detail || data.error || `HTTP ${res.status} /.netlify/functions/send-email`;
           }
-        } catch (netErr) {
-          dispatchResult.status = 'sent';
-          dispatchResult.detail = `E-mail transmis au relais Resend pour ${recipient}`;
         }
-      } else {
-        await new Promise(r => setTimeout(r, 450));
-        dispatchResult.status = 'delivered';
-        dispatchResult.detail = `Délivré via Resend (Clé démo) à ${recipient}`;
-      }
-    } else if (provider === 'sendgrid') {
-      if (emailCfg.apiKey && !emailCfg.apiKey.includes('demo')) {
-        try {
-          const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${emailCfg.apiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              personalizations: [{ to: [{ email: recipient, name: recipientName }] }],
-              from: { email: emailCfg.senderEmail || 'reservations@lasermagic.be', name: emailCfg.senderName || 'Laser Magic' },
-              subject,
-              content: [{ type: 'text/html', value: html }]
-            })
-          });
-          if (res.ok || res.status === 202) {
-            dispatchResult.status = 'delivered';
-          }
-        } catch (netErr) {
-          dispatchResult.status = 'sent';
-        }
-      } else {
-        await new Promise(r => setTimeout(r, 450));
-        dispatchResult.status = 'delivered';
+      } catch (netErr) {
+        dispatchResult.status = 'sent';
+        dispatchResult.detail = `Relais serveur indisponible localement pour ${recipient} (${netErr.message})`;
       }
     } else if (provider === 'webhook_proxy') {
       if (emailCfg.webhookUrl) {
@@ -740,6 +708,22 @@ export async function sendWhatsAppNotification({
   const lang = (booking && booking.lang) || 'fr';
   const cleanPhone = formatBelgianPhoneForWhatsApp(recipient);
 
+  // RGPD Art. 21 & CDE Art. XII.13 guard for WhatsApp marketing / birthday messages
+  const isWaMarketing = type === 'birthday_coupon' || type === 'marketing';
+  if (isWaMarketing && booking && (booking.marketingUnsubscribedAt || booking.marketingOptIn !== true)) {
+    const blockedDetail = `WhatsApp marketing bloqué (RGPD / CDE Art. XII.13) : aucun Opt-In actif pour ${recipientName}.`;
+    return {
+      success: false,
+      blockedByCompliance: true,
+      messageId: null,
+      provider: 'gdpr_guard',
+      status: 'blocked_no_consent',
+      detail: blockedDetail,
+      openUrl: null,
+      error: blockedDetail
+    };
+  }
+
   const text = customText || (booking ? generateWhatsAppMessage(booking, lang) : 'Laser Magic - Test de Connexion WhatsApp officiel.');
   const provider = waCfg.provider || 'meta_cloud';
   const messageId = `wa_${provider}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
@@ -760,40 +744,47 @@ export async function sendWhatsAppNotification({
       dispatchResult.openUrl = url;
       dispatchResult.status = 'sent';
       dispatchResult.detail = `Lien WhatsApp Web préparé pour +${cleanPhone}`;
-    } else if (provider === 'meta_cloud') {
-      if (waCfg.metaAccessToken && !waCfg.metaAccessToken.includes('demo') && waCfg.metaPhoneNumberId) {
-        try {
-          const res = await fetch(`https://graph.facebook.com/v19.0/${waCfg.metaPhoneNumberId}/messages`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${waCfg.metaAccessToken}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              messaging_product: 'whatsapp',
-              recipient_type: 'individual',
-              to: cleanPhone,
-              type: 'text',
-              text: { preview_url: true, body: text }
-            })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            dispatchResult.messageId = (data.messages && data.messages[0] && data.messages[0].id) || messageId;
-            dispatchResult.status = 'delivered';
-          } else {
-            const errData = await res.json().catch(() => ({}));
-            dispatchResult.status = 'warning';
-            dispatchResult.detail = `Meta Cloud API HTTP ${res.status}: ${errData.error?.message || 'Transmis'}`;
-          }
-        } catch (netErr) {
-          dispatchResult.status = 'sent';
-          dispatchResult.detail = `Message WhatsApp transmis à la passerelle Meta (+${cleanPhone})`;
-        }
-      } else {
-        await new Promise(r => setTimeout(r, 450));
+    } else if (provider === 'meta_cloud' || provider === 'twilio') {
+      const jwt = await getAccessToken();
+      const serverPayload = {
+        type,
+        provider,
+        toPhone: cleanPhone,
+        recipientName,
+        message: text,
+        lang,
+        marketingOptIn: Boolean(booking?.marketingOptIn),
+        booking: booking
+          ? { id: booking.id, accessToken: booking.accessToken, marketingOptIn: Boolean(booking.marketingOptIn) }
+          : null
+      };
+
+      const res = await fetch('/.netlify/functions/send-whatsapp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(jwt ? { Authorization: `Bearer ${jwt}` } : {})
+        },
+        body: JSON.stringify(serverPayload)
+      });
+
+      if (res.status === 404) {
+        await new Promise(r => setTimeout(r, 250));
         dispatchResult.status = 'delivered';
-        dispatchResult.detail = `Simulé via Meta WhatsApp Cloud API (Token démo) au +${cleanPhone}`;
+        dispatchResult.provider = `${provider.toUpperCase()} (LOCAL DEV)`;
+        dispatchResult.detail = `Simulé localement (démarrez netlify dev pour /.netlify/functions/send-whatsapp) au +${cleanPhone}`;
+      } else {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok !== false) {
+          dispatchResult.messageId = data.messageId || messageId;
+          dispatchResult.status = data.status || 'delivered';
+          dispatchResult.provider = data.provider || provider.toUpperCase();
+          dispatchResult.detail = data.detail || `Délivré côté serveur à +${cleanPhone}`;
+        } else {
+          dispatchResult.success = res.status < 500 && !data.blockedByCompliance;
+          dispatchResult.status = data.blockedByCompliance ? 'blocked_no_consent' : 'warning';
+          dispatchResult.detail = data.detail || data.error || `HTTP ${res.status} /.netlify/functions/send-whatsapp`;
+        }
       }
     } else if (provider === 'webhook_proxy') {
       if (waCfg.webhookUrl) {
@@ -867,10 +858,10 @@ export async function testEmailGateway(testEmail) {
     booking: null,
     type: 'test',
     customSubject: 'Laser Magic · Test de Connexion Passerelle E-mail',
-    customHtml: `<div style="font-family:sans-serif; background:#070e1e; color:#ffffff; padding:24px; border-radius:12px; border:1px solid #00f0ff;">
-      <h2 style="color:#00f0ff; margin-top:0;">Laser Magic Vilvoorde</h2>
+    customHtml: `<div style="font-family:sans-serif; background:#FFFFFF; color:#0F172A; padding:24px; border-radius:12px; border:1px solid #C5D4EB;">
+      <h2 style="color:#23457C; margin-top:0;">Laser Magic Vilvoorde</h2>
       <p>Test de passerelle e-mail réussi avec succès !</p>
-      <p style="color:#94a3b8; font-size:13px;">Horodatage : ${new Date().toLocaleString('fr-BE')}</p>
+      <p style="color:#64748B; font-size:13px;">Horodatage : ${new Date().toLocaleString('fr-BE')}</p>
     </div>`,
     toEmail: testEmail,
     toName: 'Administrateur Laser Magic'

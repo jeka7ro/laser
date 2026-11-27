@@ -1,103 +1,240 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Confirmation de Réservation - Laser Magic</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/styles/theme.css">
   <style>
+    :root {
+      --tenant-accent: #23457C;
+      --tenant-accent-fg: #FFFFFF;
+      --bg-darkest: #F2F2F4 !important;
+      --bg-primary: #F2F2F4 !important;
+      --bg-secondary: #EFEFF2 !important;
+      --bg-card: #FFFFFF !important;
+      --bg-card-hover: #F6F6F8 !important;
+      --bg-surface: #F6F6F8 !important;
+      --text-white: #1D1D1F !important;
+      --text-primary: #2C2C2E !important;
+      --text-secondary: #48484A !important;
+      --text-muted: #636366 !important;
+      --border-subtle: rgba(0, 0, 0, 0.08) !important;
+      --border-medium: rgba(0, 0, 0, 0.14) !important;
+      --border-cyan: color-mix(in oklch, var(--tenant-accent) 28%, transparent) !important;
+      --laser-cyan: var(--tenant-accent) !important;
+      --laser-cyan-glow: color-mix(in oklch, var(--tenant-accent) 14%, transparent) !important;
+      --laser-pink: #BE123C !important;
+      --laser-green: #15803D !important;
+      --laser-amber: #B45309 !important;
+      --laser-red: #BE123C !important;
+    }
+
     body {
-      background: radial-gradient(circle at 50% 0%, #101c38 0%, #04070f 75%);
+      background: #F2F2F4 !important;
       min-height: 100vh;
-      color: var(--text-primary);
-      font-family: var(--font-sans);
+      color: #1D1D1F !important;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
       padding: 0;
       margin: 0;
     }
 
     .portal-nav {
-      background: rgba(8, 13, 26, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 14px 28px;
+      background: #FFFFFF !important;
+      border-bottom: 1px solid #E6EAF0 !important;
+      padding: 10px 24px;
+      height: 54px;
+      box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 100;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
 
     .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
     }
 
     .brand-logo {
-      height: 36px;
-      width: auto;
-      filter: drop-shadow(0 0 8px var(--laser-cyan-glow));
+      height: 34px !important;
+      max-height: 34px !important;
+      width: auto !important;
+      object-fit: contain !important;
+      display: block !important;
+    }
+
+    .lang-selector {
+      display: inline-flex !important;
+      align-items: center !important;
+      background: #EEF2F6 !important;
+      padding: 3px !important;
+      border-radius: 999px !important;
+      border: 1px solid #E2E8F0 !important;
+      gap: 2px !important;
+    }
+
+    .lang-btn {
+      border-radius: 999px !important;
+      padding: 3px 10px !important;
+      height: 24px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: #475569 !important;
+      background: transparent !important;
+      border: none !important;
+      cursor: pointer !important;
+    }
+
+    .lang-btn .flag-icon {
+      display: none !important;
+    }
+
+    .lang-btn.active {
+      background: var(--tenant-accent) !important;
+      color: var(--tenant-accent-fg) !important;
+      box-shadow: 0 1px 2px color-mix(in oklch, var(--tenant-accent) 24%, transparent) !important;
     }
 
     .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.1;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1D1D1F !important;
+      line-height: 1.15;
     }
 
     .brand-sub {
-      font-size: 0.72rem;
-      color: var(--laser-cyan);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--tenant-accent);
+      letter-spacing: -0.005em;
     }
 
     .portal-container {
       max-width: 820px;
-      margin: 36px auto;
-      padding: 0 20px 80px 20px;
+      margin: 24px auto;
+      padding: 0 20px 60px 20px;
+    }
+
+    .btn,
+    .btn-sm,
+    .btn-lg {
+      height: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      padding: 0 16px !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+    }
+
+    .badge,
+    .status-pill,
+    .stage-sim-btn {
+      border-radius: 999px !important;
+      font-weight: 600 !important;
+      white-space: nowrap !important;
+    }
+
+    .btn,
+    button,
+    .badge,
+    .status-pill {
+      white-space: nowrap !important;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 640px) {
+
+      input,
+      select,
+      textarea,
+      .player-tag-input,
+      .form-textarea {
+        font-size: 16px !important;
+      }
+
+      .btn,
+      .btn-sm,
+      .btn-lg,
+      .lang-btn {
+        min-height: 44px !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 8px 16px !important;
+      }
+    }
+
+    .btn-primary {
+      background: var(--tenant-accent) !important;
+      border-color: var(--tenant-accent) !important;
+      color: var(--tenant-accent-fg) !important;
+      box-shadow: 0 1px 3px color-mix(in oklch, var(--tenant-accent) 22%, transparent) !important;
+    }
+
+    .btn-primary:hover {
+      background: color-mix(in oklch, var(--tenant-accent) 86%, black) !important;
+      border-color: color-mix(in oklch, var(--tenant-accent) 86%, black) !important;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #1E293B !important;
+    }
+
+    .btn-secondary:hover {
+      background: #F1F5F9 !important;
+      border-color: #94A3B8 !important;
     }
 
     .status-banner {
-      background: var(--bg-card);
-      border-radius: var(--radius-xl);
-      padding: 24px;
-      margin-bottom: 24px;
-      border: 1px solid var(--border-medium);
+      background: #FFFFFF !important;
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      border: 1px solid #E6EAF0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 18px;
-      box-shadow: var(--shadow-lg);
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .status-banner.confirmed {
-      border-color: rgba(0, 255, 136, 0.4);
-      background: linear-gradient(135deg, rgba(0, 255, 136, 0.08) 0%, rgba(14, 22, 40, 0.9) 100%);
+      border-color: #A7F3D0 !important;
+      border-left: 4px solid #10B981 !important;
+      background: #FFFFFF !important;
     }
 
     .status-banner.pending {
-      border-color: rgba(255, 183, 3, 0.4);
-      background: linear-gradient(135deg, rgba(255, 183, 3, 0.08) 0%, rgba(14, 22, 40, 0.9) 100%);
+      border-color: #FDE68A !important;
+      border-left: 4px solid #F59E0B !important;
+      background: #FFFFFF !important;
     }
 
     .status-info {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .status-badge-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: var(--radius-full);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -105,40 +242,40 @@
     }
 
     .status-badge-icon.confirmed {
-      background: rgba(0, 255, 136, 0.15);
-      color: var(--laser-green);
-      box-shadow: 0 0 16px var(--laser-green-glow);
+      background: #ECFDF5;
+      color: #059669;
+      box-shadow: none;
     }
 
     .status-badge-icon.pending {
-      background: rgba(255, 183, 3, 0.15);
-      color: var(--laser-amber);
-      box-shadow: 0 0 16px var(--laser-amber-glow);
+      background: #FFFBEB;
+      color: #D97706;
+      box-shadow: none;
     }
 
     .portal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-xl);
-      padding: 26px;
-      margin-bottom: 24px;
-      box-shadow: var(--shadow-md);
+      background: #FFFFFF !important;
+      border: 1px solid #E6EAF0 !important;
+      border-radius: 16px !important;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
     }
 
     .portal-package-hero {
       position: relative;
-      height: 200px;
+      height: 185px;
       background-size: cover;
       background-position: center;
-      border-top-left-radius: var(--radius-xl);
-      border-top-right-radius: var(--radius-xl);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
       overflow: hidden;
     }
 
     .portal-package-hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(4, 7, 15, 0.15) 0%, rgba(14, 22, 40, 0.85) 65%, var(--bg-card) 100%);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0.82) 100%) !important;
     }
 
     .portal-package-hero-content {
@@ -163,7 +300,7 @@
     .portal-card-title {
       font-size: 1.15rem;
       font-weight: 700;
-      color: #fff;
+      color: var(--text-white);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -183,17 +320,16 @@
     }
 
     .detail-label {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
-      text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 500;
       margin-bottom: 4px;
     }
 
     .detail-val {
       font-size: 1rem;
       font-weight: 700;
-      color: #fff;
+      color: var(--text-white);
     }
 
     .finance-row {
@@ -246,13 +382,15 @@
 
     .player-tag-input {
       width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-medium);
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
+      height: 34px !important;
+      background: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #0F172A !important;
+      padding: 0 12px !important;
+      border-radius: 8px !important;
       margin-bottom: 8px;
-      font-size: 0.88rem;
+      font-size: 12.5px !important;
+      box-sizing: border-box !important;
     }
 
     .checklist-item {
@@ -268,29 +406,42 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: var(--laser-green);
-      color: #04070f;
-      font-weight: 700;
-      padding: 14px 24px;
-      border-radius: var(--radius-full);
-      box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+      background: #0F172A !important;
+      color: #FFFFFF !important;
+      border: 1px solid #1E293B !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      padding: 10px 18px !important;
+      border-radius: 999px !important;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18) !important;
       display: none;
       z-index: 9999;
       animation: slideIn 0.3s ease;
     }
 
     @keyframes slideIn {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <!-- Top Portal Header -->
   <header class="portal-nav">
     <div class="brand-wrap">
-      <img src="https://cdn.prod.website-files.com/6a5dfddc421d6120331d50f5/6a732659b500bebf3241f2b9_Laser-Magic-Logo.png" alt="Laser Magic" class="brand-logo" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'140\' height=\'30\'><text x=\'0\' y=\'22\' fill=\'%2300f0ff\' font-weight=\'bold\' font-size=\'18\'>LASER MAGIC</text></svg>'">
+      <img
+        src="https://cdn.prod.website-files.com/6a5dfddc421d6120331d50f5/6a732659b500bebf3241f2b9_Laser-Magic-Logo.png"
+        alt="Laser Magic" class="brand-logo"
+        onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'140\' height=\'30\'><text x=\'0\' y=\'22\' fill=\'%2300f0ff\' font-weight=\'bold\' font-size=\'18\'>LASER MAGIC</text></svg>'">
       <div>
         <div class="brand-title">Laser Magic</div>
         <div class="brand-sub" id="portal-brand-sub">Espace Confirmation Client</div>
@@ -300,15 +451,12 @@
     <!-- Language Selector -->
     <div class="lang-selector">
       <button type="button" class="lang-btn active" data-lang="fr" title="Français">
-        <svg class="flag-icon flag-fr" width="15" height="10" viewBox="0 0 3 2" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle; box-shadow:0 0 0 1px rgba(255,255,255,0.2); overflow:hidden;" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg>
         <span>FR</span>
       </button>
       <button type="button" class="lang-btn" data-lang="nl" title="Nederlands">
-        <svg class="flag-icon flag-nl" width="15" height="10" viewBox="0 0 3 2" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle; box-shadow:0 0 0 1px rgba(255,255,255,0.2); overflow:hidden;" aria-hidden="true"><rect width="3" height="0.67" fill="#AE1C28"/><rect y="0.67" width="3" height="0.66" fill="#FFFFFF"/><rect y="1.33" width="3" height="0.67" fill="#21468B"/></svg>
         <span>NL</span>
       </button>
       <button type="button" class="lang-btn" data-lang="en" title="English">
-        <svg class="flag-icon flag-en" width="15" height="10" viewBox="0 0 60 30" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle; box-shadow:0 0 0 1px rgba(255,255,255,0.2); overflow:hidden;" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
         <span>EN</span>
       </button>
     </div>
@@ -321,6 +469,10 @@
     </div>
   </main>
 
+  <footer id="portal-legal-footer"
+    style="max-width:980px; margin:20px auto 32px; padding:16px 24px; border-top:1px solid var(--border-subtle); text-align:left;">
+  </footer>
+
   <div class="toast-popup" id="portal-toast">
     Réservation confirmée avec succès !
   </div>
@@ -330,4 +482,5 @@
     initConfirmPortal();
   </script>
 </body>
+
 </html>

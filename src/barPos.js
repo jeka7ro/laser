@@ -425,6 +425,12 @@ export function openBarPosModal(bookingId) {
   const modal = document.getElementById('bar-pos-modal');
   if (!modal) return;
 
+  const closeBtn = document.getElementById('btn-close-bar-pos');
+  if (closeBtn) closeBtn.onclick = closeBarPosModal;
+  modal.onclick = (e) => {
+    if (e.target === modal) closeBarPosModal();
+  };
+
   renderPosModalContent(b);
   modal.classList.add('active');
 }
@@ -588,11 +594,11 @@ function renderPosModalContent(booking) {
           </div>
 
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-            <button type="button" class="btn btn-primary" id="btn-pos-add-to-tab" style="justify-content:center; padding:10px; font-size:0.84rem; border-radius:var(--radius-full); font-weight:800;">
+            <button type="button" class="btn btn-primary" id="btn-pos-add-to-tab" style="width:100%; justify-content:center;">
               ${icon('plus', '', 14)}
               <span>Mettre sur l'Ardoise</span>
             </button>
-            <button type="button" class="pos-btn-pay-direct" id="btn-pos-pay-now">
+            <button type="button" class="btn pos-btn-pay-direct" id="btn-pos-pay-now" style="width:100%; justify-content:center;">
               ${icon('creditCard', '', 14)}
               <span>Encaisser Direct</span>
             </button>
@@ -603,6 +609,9 @@ function renderPosModalContent(booking) {
               <span>Régler toute l'ardoise table (${formatMoney(unpaidTabTotal)})</span>
             </button>
           ` : ''}
+          <div style="margin-top:8px; font-size:0.7rem; color:var(--text-muted); text-align:center;">
+            Ticket TVA &amp; clôture fiscale Horeca (GKS/SCE) enregistrés sur la caisse <strong>POSGARD</strong> au comptoir.
+          </div>
         </div>
       </div>
     </div>
@@ -710,10 +719,14 @@ function renderProductsGrid(filterText = '') {
           </div>
           <div class="pos-qty-controls">
             ${qty > 0 ? `
-              <button type="button" class="pos-btn-circle-minus btn-minus" data-id="${p.id}" aria-label="Moins">-</button>
+              <button type="button" class="pos-btn-circle-minus btn-minus" data-id="${p.id}" aria-label="Moins">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
               <span class="pos-qty-label">${qty}</span>
             ` : ''}
-            <button type="button" class="pos-btn-circle-plus btn-plus" data-id="${p.id}" aria-label="Plus">+</button>
+            <button type="button" class="pos-btn-circle-plus btn-plus" data-id="${p.id}" aria-label="Plus">
+              ${icon('plus', '', 13)}
+            </button>
           </div>
         </div>
       </div>

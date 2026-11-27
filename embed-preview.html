@@ -1,66 +1,75 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Démo Intégration Iframe - Laser Magic (lasermagic.be)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/styles/theme.css">
   <style>
-    /* Demo Simulator Toolbar */
+    /* Demo Simulator Toolbar (Apple HIG Light Mode) */
     .demo-bar {
       position: sticky;
       top: 0;
       z-index: 9999;
-      background: #04070f;
-      border-bottom: 2px solid var(--laser-cyan);
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
       padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: #fff;
+      color: #0F172A;
       font-size: 0.85rem;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
+
     .demo-bar-left {
       display: flex;
       align-items: center;
       gap: 16px;
     }
+
     .demo-tag {
-      background: rgba(0, 240, 255, 0.15);
-      border: 1px solid var(--laser-cyan);
-      color: var(--laser-cyan);
+      background: #EBF0F8;
+      border: 1px solid #C5D4EB;
+      color: #23457C;
       padding: 3px 10px;
       border-radius: var(--radius-full);
       font-weight: 700;
       font-size: 0.75rem;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
     }
+
     .device-switcher {
-      display: flex;
-      gap: 6px;
-      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #EEF2F6;
       padding: 3px;
       border-radius: var(--radius-full);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid #E2E8F0;
     }
+
     .device-btn {
       background: transparent;
       border: none;
-      color: var(--text-secondary);
-      padding: 4px 12px;
+      color: #475569;
+      height: 28px;
+      padding: 0 12px;
       border-radius: var(--radius-full);
-      font-size: 0.8rem;
+      font-size: 12px;
       cursor: pointer;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
       transition: all 0.2s;
     }
+
     .device-btn.active {
-      background: var(--laser-cyan);
-      color: #04070f;
+      background: #23457C;
+      color: #FFFFFF;
     }
 
     /* Webflow Mock Page Styles (replicating lasermagic.be) */
@@ -77,9 +86,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(8, 13, 26, 0.8);
     }
+
     .mock-nav {
       display: flex;
       gap: 24px;
@@ -94,6 +104,7 @@
       max-width: 900px;
       margin: 0 auto;
     }
+
     .mock-hero-badge {
       display: inline-flex;
       align-items: center;
@@ -106,12 +117,14 @@
       color: #94a3b8;
       margin-bottom: 20px;
     }
+
     .mock-hero h1 {
       font-size: 2.8rem;
       text-transform: uppercase;
       line-height: 1.15;
       margin-bottom: 16px;
     }
+
     .mock-hero p {
       font-size: 1.1rem;
       color: #94a3b8;
@@ -124,19 +137,23 @@
       background: radial-gradient(circle at 50% 10%, rgba(0, 240, 255, 0.06) 0%, #04070f 60%);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+
     .reservation-container {
       max-width: 1000px;
       margin: 0 auto;
     }
+
     .res-section-title {
       text-align: center;
       margin-bottom: 40px;
     }
+
     .res-section-title h2 {
       font-size: 2.2rem;
       text-transform: uppercase;
       margin-bottom: 8px;
     }
+
     .res-section-title p {
       color: #94a3b8;
       max-width: 600px;
@@ -148,7 +165,7 @@
       width: 100%;
       border-radius: var(--radius-xl);
       overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.9);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
     }
 
     #embedded-booking-frame {
@@ -160,6 +177,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Top Simulator Bar -->
@@ -173,24 +191,38 @@
       <!-- Device Viewport Switcher -->
       <div class="device-switcher">
         <button type="button" class="device-btn active" data-device="desktop">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="2" y1="20" x2="22" y2="20" />
+          </svg>
           <span>Desktop</span>
         </button>
         <button type="button" class="device-btn" data-device="tablet">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
           <span>Tablet (768px)</span>
         </button>
         <button type="button" class="device-btn" data-device="mobile">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
           <span>Mobile (390px)</span>
         </button>
       </div>
 
       <!-- Jump to Back-Office -->
       <a href="./index.html" class="btn btn-primary btn-sm">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M18 20V10M12 20V4M6 20v-6" />
+        </svg>
         <span>Back-Office Pro</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="7" y1="17" x2="17" y2="7" />
+          <polyline points="7 7 17 7 17 17" />
+        </svg>
       </a>
     </div>
   </div>
@@ -214,12 +246,16 @@
     <!-- Hero -->
     <section class="mock-hero">
       <div class="mock-hero-badge">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
         <span>Vilvoorde, à 15 min de Bruxelles</span>
       </div>
       <h1>Anniversaire enfant près de Bruxelles : laser game</h1>
       <p>
-        Vous cherchez une idée d'anniversaire inoubliable pour votre enfant ? Deux parties de laser game dans nos arènes Jungle & Prison, un goûter à table et l'animation avec musique et feu de bengale.
+        Vous cherchez une idée d'anniversaire inoubliable pour votre enfant ? Deux parties de laser game dans nos arènes
+        Jungle & Prison, un goûter à table et l'animation avec musique et feu de bengale.
       </p>
     </section>
 
@@ -233,12 +269,8 @@
 
         <!-- The Responsive Iframe Embedded Container -->
         <div class="embedded-frame-wrapper">
-          <iframe 
-            id="embedded-booking-frame" 
-            src="./widget.html" 
-            title="Laser Magic Booking Widget"
-            allow="payment"
-          ></iframe>
+          <iframe id="embedded-booking-frame" src="./widget.html" title="Laser Magic Booking Widget"
+            allow="payment"></iframe>
         </div>
       </div>
     </section>
@@ -276,7 +308,7 @@
     });
 
     // Handle postMessage auto-height from widget iframe
-    window.addEventListener('message', function(event) {
+    window.addEventListener('message', function (event) {
       if (event.data && event.data.type === 'LASER_MAGIC_IFRAME_RESIZE') {
         const frame = document.getElementById('embedded-booking-frame');
         if (frame && event.data.height) {
@@ -287,4 +319,5 @@
     });
   </script>
 </body>
+
 </html>

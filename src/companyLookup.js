@@ -259,12 +259,15 @@ export async function lookupViesOrKboCompany(query) {
     ('BE' + e.enterpriseNumber.replace(/[^0-9]/g, '')) === qClean
   );
   if (matchByVat) {
+    const checkedAt = new Date().toISOString();
+    const stamp = checkedAt.replace(/[-:TZ.]/g, '').slice(0, 12);
     return {
       valid: true,
       status: "TVA Valide (BCE / KBO & VIES)",
       ...matchByVat,
       address: `${matchByVat.street}, ${matchByVat.postalCode} ${matchByVat.city} (${matchByVat.countryName})`,
-      checkedAt: new Date().toISOString(),
+      checkedAt,
+      consultationNumber: `VIES-${matchByVat.cleanVat}-${stamp}`,
       provider: "VIES (Commission Européenne) & BCE / KBO"
     };
   }
@@ -274,12 +277,15 @@ export async function lookupViesOrKboCompany(query) {
     e.tradeName.toUpperCase().includes(query.trim().toUpperCase())
   );
   if (matchByName) {
+    const checkedAt = new Date().toISOString();
+    const stamp = checkedAt.replace(/[-:TZ.]/g, '').slice(0, 12);
     return {
       valid: true,
       status: "TVA Valide (BCE / KBO & VIES)",
       ...matchByName,
       address: `${matchByName.street}, ${matchByName.postalCode} ${matchByName.city} (${matchByName.countryName})`,
-      checkedAt: new Date().toISOString(),
+      checkedAt,
+      consultationNumber: `VIES-${matchByName.cleanVat}-${stamp}`,
       provider: "VIES (Commission Européenne) & BCE / KBO"
     };
   }
@@ -350,6 +356,8 @@ export async function lookupViesOrKboCompany(query) {
         const addr = (data.address || '').split('\n').map(s => s.trim()).filter(Boolean);
         const address = addr.join(', ');
         const countryName = EU_COUNTRIES[country] || country;
+        const checkedAt = new Date().toISOString();
+        const stamp = checkedAt.replace(/[-:TZ.]/g, '').slice(0, 12);
         return {
           valid: true,
           status: "TVA Valide (VIES UE Direct)",
@@ -363,7 +371,8 @@ export async function lookupViesOrKboCompany(query) {
           city: addr[1] || '',
           country: country,
           countryName: countryName,
-          checkedAt: new Date().toISOString(),
+          checkedAt,
+          consultationNumber: data.requestIdentifier || `VIES-${fullVat}-${stamp}`,
           provider: "VIES (API Directe Commission Européenne)"
         };
       }

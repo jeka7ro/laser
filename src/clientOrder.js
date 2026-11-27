@@ -3,10 +3,11 @@
 // Automatic resolution of active booking on table, real-time sync with KDS & bar tab
 // Zero emojis, 100% vector SVG icons, dark glassmorphism
 
-import { store } from './store.js';
+import { store, verifyBookingAccessToken, IS_DEMO_MODE } from './store.js';
 import { BAR_PRODUCTS_CATALOG } from './barPos.js';
 import { icon } from './icons.js';
-import { formatMoney } from './i18n.js';
+import { formatMoney, escapeHtml } from './i18n.js';
+import { getLegalFooterHtml, bindLegalModalTriggers, getAllergenSummaryForCategory } from './legalConfig.js';
 
 const I18N_ORDER = {
   fr: {
@@ -131,6 +132,10 @@ class ClientOrderController {
     this.activeCategory = 'all';
     this.searchQuery = '';
     this.lastOrderId = null;
+    this.verifiedBookingAccess = false;
+    this.remoteTableInfo = null;
+    this.pinFailures = 0;
+    this.pinLockedUntil = 0;
 
     this.init();
   }
@@ -154,7 +159,7 @@ class ClientOrderController {
 
     // Listen to real-time store changes (e.g. order preparation status change)
     store.subscribe(() => {
-      if (this.booking) {
+      if (this.booking && !this.booking.isRemote) {
         const fresh = store.getById(this.booking.id);
         if (fresh) {
           this.booking = fresh;
@@ -163,6 +168,54 @@ class ClientOrderController {
         }
       }
     });
+
+    if (!IS_DEMO_MODE || !this.booking) {
+      this.fetchRemoteTableInfo();
+    }
+  }
+
+  async fetchRemoteTableInfo() {
+    if (typeof fetch === 'undefined') return;
+    if (typeof window !== 'undefined' && window.__LASER_AUDIT_OFFLINE__) return;
+    try {
+      const qs = new URLSearchParams({ action: 'table_info', table: String(this.tableNumber || 1) });
+      if (this.bookingIdParam && this.urlToken) {
+        qs.set('booking', this.bookingIdParam);
+        qs.set('token', this.urlToken);
+      }
+      const res = await fetch(`/.netlify/functions/public-booking?${qs.toString()}`);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) return;
+
+      this.remoteTableInfo = data;
+      if (data.hasActiveBooking) {
+        const summary = data.bookingSummary || {};
+        this.verifiedBookingAccess = Boolean(data.verifiedBookingAccess);
+        this.booking = {
+          id: summary.id || `TABLE-${data.tableNumber}`,
+          orderCode: summary.orderCode || summary.id || '',
+          tableNumber: data.tableNumber,
+          players: summary.players || 10,
+          customerName: summary.customerName || '',
+          childName: summary.childName || '',
+          barTabTotal: Number(data.barTabTotal || 0),
+          barTabOrders: Array.isArray(summary.barTabOrders) ? summary.barTabOrders : [],
+          lang: data.lang || this.currentLang,
+          isRemote: true,
+          requiresOrganizerPin: Boolean(data.requiresOrganizerPin),
+          category: data.isChildrenEvent ? 'birthday' : 'small_group'
+        };
+        if (data.lang && !localStorage.getItem('laser_order_lang')) {
+          this.currentLang = data.lang;
+        }
+        this.renderHeaderAndBanner();
+        this.renderCategoryNav();
+        this.renderProductGrid();
+        this.updateCartBar();
+      }
+    } catch {
+      // Offline / Vite local dev server cleanly keeps local fallback
+    }
   }
 
   parseUrlParams() {
@@ -179,6 +232,8 @@ class ClientOrderController {
       this.bookingIdParam = rawBooking.trim();
     }
 
+    this.urlToken = urlParams.get('token') || hashParams.get('token') || '';
+
     const rawLang = urlParams.get('lang') || hashParams.get('lang');
     if (rawLang && ['fr', 'nl', 'en'].includes(rawLang.toLowerCase())) {
       this.currentLang = rawLang.toLowerCase();
@@ -186,10 +241,30 @@ class ClientOrderController {
   }
 
   resolveBooking() {
-    // 1. If explicit booking ID provided
+    this.verifiedBookingAccess = false;
+    // 1. If explicit booking ID provided, require token for PII access (strictly blocked without token in production)
     if (this.bookingIdParam) {
-      this.booking = store.getById(this.bookingIdParam) || store.getBookingByIdOrCode(this.bookingIdParam);
-      if (this.booking) {
+      const candidate = store.getById(this.bookingIdParam) || store.getBookingByIdOrCode(this.bookingIdParam);
+      if (this.urlToken) {
+        if (candidate && verifyBookingAccessToken(candidate, this.urlToken)) {
+          this.booking = candidate;
+          this.verifiedBookingAccess = true;
+          if (!this.tableNumber && this.booking.tableNumber) {
+            this.tableNumber = this.booking.tableNumber;
+          }
+          if (this.booking.lang && !localStorage.getItem('laser_order_lang')) {
+            this.currentLang = this.booking.lang;
+          }
+          return;
+        }
+        // Wrong/tampered token: deny access completely
+        this.booking = null;
+        return;
+      }
+      if (IS_DEMO_MODE && candidate) {
+        // Demo-only fallback without token: bind booking internally for PIN/table validation while redacting all PII in UI
+        this.booking = candidate;
+        this.verifiedBookingAccess = false;
         if (!this.tableNumber && this.booking.tableNumber) {
           this.tableNumber = this.booking.tableNumber;
         }
@@ -198,9 +273,12 @@ class ClientOrderController {
         }
         return;
       }
+      // Production explicit booking ID without token: deny access to private booking details
+      this.booking = null;
+      return;
     }
 
-    // 2. If table number provided, auto-resolve active booking for this table
+    // 2. If table number provided, resolve internally without exposing child/parent PII on public QR scans
     if (this.tableNumber) {
       const active = store.getActiveBookingForTable(this.tableNumber);
       if (active) {
@@ -208,9 +286,6 @@ class ClientOrderController {
         if (active.lang && !localStorage.getItem('laser_order_lang')) {
           this.currentLang = active.lang;
         }
-      } else {
-        // No existing active booking on table: we can create or use walk-in table booking
-        // Keep booking null until first order or prompt
       }
     } else {
       // Default to table 1 if neither table nor booking was passed
@@ -218,6 +293,20 @@ class ClientOrderController {
       const active = store.getActiveBookingForTable(1);
       if (active) this.booking = active;
     }
+  }
+
+  isChildrenTableEvent() {
+    if (this.remoteTableInfo && typeof this.remoteTableInfo.isChildrenEvent === 'boolean') {
+      return this.remoteTableInfo.isChildrenEvent;
+    }
+    if (!this.booking) return false;
+    return Boolean(
+      this.booking.category === 'birthday' ||
+      this.booking.universe === 'birthday' ||
+      this.booking.category === 'school' ||
+      this.booking.universe === 'school' ||
+      this.booking.childName
+    );
   }
 
   setLang(lang) {
@@ -254,20 +343,33 @@ class ClientOrderController {
 
     if (this.booking) {
       if (bNameEl) {
-        bNameEl.textContent = this.booking.childName 
-          ? `Anniversaire ${this.booking.childName} (${this.booking.customerName})`
-          : this.booking.customerName;
+        // GDPR Art. 5(1)(c) & Art. 32: Never expose child/parent full names on unauthenticated Table QR scan
+        if (this.verifiedBookingAccess) {
+          bNameEl.textContent = this.booking.childName
+            ? `Anniversaire ${this.booking.childName} (${this.booking.customerName})`
+            : this.booking.customerName;
+        } else {
+          bNameEl.textContent = `${this.t('tableLabel')} ${this.tableNumber || 1} · ${this.currentLang === 'nl' ? 'Actieve reservatie' : (this.currentLang === 'en' ? 'Active Table Session' : 'Session Table Active')}`;
+        }
       }
       if (bSubEl) {
-        bSubEl.innerHTML = `${icon('users', '', 12)} <span>${this.booking.players || 10} joueurs</span> · <span>#${this.booking.orderCode || this.booking.id}</span>`;
+        bSubEl.innerHTML = this.verifiedBookingAccess
+          ? `${icon('users', '', 12)} <span>${escapeHtml(this.booking.players || 10)} joueurs</span> · <span>#${escapeHtml(this.booking.orderCode || this.booking.id)}</span>`
+          : `<span>${this.currentLang === 'nl' ? 'Tafelmenu · Ticket via POSGARD' : (this.currentLang === 'en' ? 'Table Menu · Receipt via POSGARD' : 'Menu Table · Ticket TVA au comptoir POSGARD')}</span>`;
       }
-      if (balValEl) balValEl.textContent = formatMoney(this.booking.barTabTotal || 0);
+      if (balValEl) balValEl.textContent = this.verifiedBookingAccess ? formatMoney(this.booking.barTabTotal || 0) : 'PIN requis';
       if (balLblEl) balLblEl.textContent = this.t('activeTabLabel');
     } else {
       if (bNameEl) bNameEl.textContent = `${this.t('walkInBooking')} ${this.tableNumber || 1}`;
       if (bSubEl) bSubEl.innerHTML = `<span>Commande directe Bar</span>`;
       if (balValEl) balValEl.textContent = formatMoney(0);
       if (balLblEl) balLblEl.textContent = this.t('activeTabLabel');
+    }
+
+    const legalFooter = document.getElementById('order-legal-footer');
+    if (legalFooter) {
+      legalFooter.innerHTML = getLegalFooterHtml(this.currentLang, { compact: true });
+      bindLegalModalTriggers(legalFooter, () => this.currentLang || 'fr');
     }
   }
 
@@ -282,13 +384,18 @@ class ClientOrderController {
     const nav = document.getElementById('order-cat-nav');
     if (!nav) return;
 
+    const blockAlcohol = this.isChildrenTableEvent();
     const categories = [
       { id: 'all', iconName: 'sparkles' },
       { id: 'drinks_soft', iconName: 'coffee' },
-      { id: 'drinks_alcohol', iconName: 'beer' },
+      ...(!blockAlcohol ? [{ id: 'drinks_alcohol', iconName: 'beer' }] : []),
       { id: 'food_snacks', iconName: 'utensils' },
       { id: 'desserts', iconName: 'cake' }
     ];
+
+    if (blockAlcohol && this.activeCategory === 'drinks_alcohol') {
+      this.activeCategory = 'all';
+    }
 
     nav.innerHTML = categories.map(cat => `
       <button type="button" class="order-cat-btn ${this.activeCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">
@@ -310,7 +417,11 @@ class ClientOrderController {
     const grid = document.getElementById('order-products-grid');
     if (!grid) return;
 
+    const blockAlcohol = this.isChildrenTableEvent();
     let items = BAR_PRODUCTS_CATALOG;
+    if (blockAlcohol) {
+      items = items.filter(p => p.category !== 'drinks_alcohol');
+    }
     if (this.activeCategory !== 'all') {
       items = items.filter(p => p.category === this.activeCategory);
     }
@@ -320,31 +431,50 @@ class ClientOrderController {
       items = items.filter(p => p.name.toLowerCase().includes(q) || (p.volume && p.volume.toLowerCase().includes(q)));
     }
 
+    const complianceBannerHtml = `
+      <div style="grid-column: 1 / -1; background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.3); border-radius: 12px; padding: 10px 14px; font-size: 0.78rem; color: var(--order-text, #0F172A); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <strong>${this.currentLang === 'nl' ? 'Allergenen & Alcoholwetgeving :' : (this.currentLang === 'en' ? 'Allergens & Alcohol Law:' : 'Allergènes & Loi Alcool (BE) :')}</strong>
+          ${blockAlcohol
+        ? (this.currentLang === 'nl' ? 'Kinderfeesttafel: alcoholische dranken uitgeschakeld (Wet 24/01/1977).' : (this.currentLang === 'en' ? 'Kids birthday table: alcohol disabled under Belgian Law.' : 'Table anniversaire enfants : alcool désactivé (Loi 24/01/1977).'))
+        : (this.currentLang === 'nl' ? 'Verkoop verboden <16j (bier/wijn) & <18j (sterke drank). Raadpleeg de 14 allergenen.' : (this.currentLang === 'en' ? 'Alcohol sale prohibited <16 (beer/wine) & <18 (spirits). Check 14 allergens.' : 'Alcool interdit <16 ans (bière/vin) et <18 ans (alcools forts). Vérifiez nos 14 allergènes.'))}
+        </div>
+        <button type="button" data-legal-doc="allergens" style="background:#23457C; color:#fff; border:none; border-radius:999px; padding:5px 12px; font-size:0.74rem; font-weight:700; cursor:pointer;">
+          ${this.currentLang === 'nl' ? 'Allergenenlijst' : (this.currentLang === 'en' ? '14 Allergens' : 'Voir les 14 Allergènes')}
+        </button>
+      </div>
+    `;
+
     if (items.length === 0) {
-      grid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align:center; padding: 40px 20px; color:rgba(255,255,255,0.5);">
+      grid.innerHTML = `${complianceBannerHtml}
+        <div style="grid-column: 1 / -1; text-align:center; padding: 40px 20px; color:var(--order-text-muted, #64748B);">
           ${icon('search', '', 32)}
-          <div style="margin-top:10px; font-weight:600;">Aucun produit trouvé</div>
+          <div style="margin-top:10px; font-weight:600; color:var(--order-text, #0F172A);">Aucun produit trouvé</div>
         </div>
       `;
+      bindLegalModalTriggers(grid, () => this.currentLang || 'fr');
       return;
     }
 
-    grid.innerHTML = items.map(p => {
+    grid.innerHTML = complianceBannerHtml + items.map(p => {
       const cartItem = this.cart.get(p.id);
       const qty = cartItem ? cartItem.qty : 0;
-      const badgeHtml = p.badge ? `<div class="order-card-badge ${p.popular ? '' : 'cyan'}">${p.badge}</div>` : '';
+      const safeName = escapeHtml(p.name);
+      const safeVol = escapeHtml(p.volume || p.vatLabel || '');
+      const allergenTip = getAllergenSummaryForCategory(p.category, this.currentLang);
+      const badgeHtml = p.badge ? `<div class="order-card-badge ${p.popular ? '' : 'cyan'}">${escapeHtml(p.badge)}</div>` : '';
 
       return `
-        <div class="order-product-card" data-product-id="${p.id}">
+        <div class="order-product-card" data-product-id="${escapeHtml(p.id)}">
           <div class="order-card-img-wrap">
-            <img src="${p.image}" alt="${p.name}" class="order-card-img ${p.imgFit === 'contain' ? 'contain' : ''}" loading="lazy" onerror="this.src='/images/belgian-fries.jpg'">
+            <img src="${escapeHtml(p.image)}" alt="${safeName}" class="order-card-img ${p.imgFit === 'contain' ? 'contain' : ''}" loading="lazy" onerror="this.src='/images/belgian-fries.jpg'">
             ${badgeHtml}
           </div>
           <div class="order-card-body">
             <div>
-              <div class="order-card-title">${p.name}</div>
-              <div class="order-card-volume">${p.volume || p.vatLabel || ''}</div>
+              <div class="order-card-title">${safeName}</div>
+              <div class="order-card-volume">${safeVol}</div>
+              ${allergenTip ? `<div style="font-size:0.68rem; color:var(--order-text-muted, #64748B); margin-top:4px; line-height:1.3;">${escapeHtml(allergenTip)}</div>` : ''}
             </div>
             <div class="order-card-bottom">
               <span class="order-card-price">${formatMoney(p.price)}</span>
@@ -365,6 +495,7 @@ class ClientOrderController {
         </div>
       `;
     }).join('');
+    bindLegalModalTriggers(grid, () => this.currentLang || 'fr');
 
     // Attach actions
     grid.querySelectorAll('[data-action]').forEach(btn => {
@@ -496,21 +627,21 @@ class ClientOrderController {
     const { totalItems, totalPrice } = this.getCartTotals();
 
     if (totalItems === 0) {
-      itemsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:rgba(255,255,255,0.5);">${this.t('emptyCart')}</div>`;
+      itemsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--order-text-muted, #64748B);">${escapeHtml(this.t('emptyCart'))}</div>`;
       return;
     }
 
     itemsContainer.innerHTML = Array.from(this.cart.values()).map(item => `
       <div class="order-sheet-item">
         <div class="order-sheet-item-info">
-          <div class="order-sheet-item-name">${item.product.name}</div>
+          <div class="order-sheet-item-name">${escapeHtml(item.product.name)}</div>
           <div class="order-sheet-item-price">${item.qty} × ${formatMoney(item.product.price)}</div>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="order-qty-ctrl">
-            <button type="button" class="order-qty-btn" data-modal-action="decrease" data-id="${item.product.id}">-</button>
+            <button type="button" class="order-qty-btn" data-modal-action="decrease" data-id="${escapeHtml(item.product.id)}">-</button>
             <span class="order-qty-num">${item.qty}</span>
-            <button type="button" class="order-qty-btn" data-modal-action="increase" data-id="${item.product.id}">+</button>
+            <button type="button" class="order-qty-btn" data-modal-action="increase" data-id="${escapeHtml(item.product.id)}">+</button>
           </div>
           <strong style="color:var(--order-accent); font-size:0.95rem; min-width:60px; text-align:right;">
             ${formatMoney(item.qty * item.product.price)}
@@ -555,9 +686,11 @@ class ClientOrderController {
 
     const updatePayUI = () => {
       const isTab = radioTab && radioTab.checked;
+      const pinDigits = (this.booking?.phone || '').replace(/[^0-9]/g, '');
+      const requiresPin = (pinDigits.length >= 4) || Boolean(this.booking?.isRemote && this.booking?.requiresOrganizerPin);
       if (pinWrap) {
-        // Show PIN check if booking exists with phone
-        pinWrap.style.display = (isTab && this.booking && this.booking.phone) ? 'block' : 'none';
+        // Show PIN check only when booking has a real >=4-digit phone number (or server requires PIN)
+        pinWrap.style.display = (isTab && this.booking && !this.booking.gdprAnonymized && requiresPin) ? 'block' : 'none';
       }
       document.querySelectorAll('.order-payment-opt').forEach(opt => {
         const input = opt.querySelector('input[type="radio"]');
@@ -581,13 +714,28 @@ class ClientOrderController {
     const notesInput = document.getElementById('order-sheet-notes');
     const specialNotes = notesInput ? notesInput.value.trim() : '';
 
-    // Security PIN verification for table tab
-    if (isTab && this.booking && this.booking.phone && pinInput) {
-      const phoneDigits = (this.booking.phone || '').replace(/[^0-9]/g, '');
+    // Security PIN verification for table tab with brute-force cooldown
+    const phoneDigits = (this.booking?.phone || '').replace(/[^0-9]/g, '');
+    if (isTab && this.booking && !this.booking.gdprAnonymized && phoneDigits.length >= 4 && pinInput) {
+      if (Date.now() < this.pinLockedUntil) {
+        if (pinErr) {
+          pinErr.textContent = this.currentLang === 'nl'
+            ? 'Te veel foute pogingen. Wacht 60 seconden.'
+            : (this.currentLang === 'en' ? 'Too many invalid attempts. Please wait 60 seconds.' : 'Trop de tentatives erronées. Patientez 60 secondes.');
+          pinErr.style.display = 'block';
+        }
+        return;
+      }
+
       const expectedLast4 = phoneDigits.slice(-4);
       const enteredCode = pinInput.value.trim();
 
-      if (expectedLast4 && enteredCode !== expectedLast4 && enteredCode !== '0000') {
+      if (expectedLast4 && enteredCode !== expectedLast4) {
+        this.pinFailures += 1;
+        if (this.pinFailures >= 5) {
+          this.pinLockedUntil = Date.now() + 60000;
+          this.pinFailures = 0;
+        }
         if (pinErr) {
           pinErr.textContent = this.t('pinError');
           pinErr.style.display = 'block';
@@ -595,6 +743,15 @@ class ClientOrderController {
         pinInput.focus();
         return;
       }
+      this.pinFailures = 0;
+    }
+
+    // Belgian Alcohol Law defense-in-depth check
+    if (this.isChildrenTableEvent() && Array.from(this.cart.values()).some(item => item.product.category === 'drinks_alcohol')) {
+      alert(this.currentLang === 'nl'
+        ? 'Alcoholische dranken zijn geblokkeerd voor kinderfeestjes (Belgische wet).'
+        : 'Commande d\'alcool bloquée sur les tables d\'anniversaire enfants (Loi belge).');
+      return;
     }
 
     const submitBtn = document.getElementById('order-submit-btn');
@@ -629,16 +786,59 @@ class ClientOrderController {
       status: 'sent',
       notes: specialNotes,
       orderSource: 'mobile_table_qr',
-      customerName: this.booking ? this.booking.customerName : `Table ${this.tableNumber || 1}`
+      customerName: (this.verifiedBookingAccess && this.booking) ? this.booking.customerName : `Table ${this.tableNumber || 1}`
     };
 
-    // Ensure we have a booking object in store
-    if (!this.booking) {
-      this.booking = store.createWalkInTableBooking(this.tableNumber || 1);
+    const canCallServer = !(typeof window !== 'undefined' && window.__LASER_AUDIT_OFFLINE__) && (!IS_DEMO_MODE || Boolean(this.booking?.isRemote));
+    let handledOnServer = false;
+    if (canCallServer && typeof fetch !== 'undefined') {
+      try {
+        const res = await fetch('/.netlify/functions/public-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'table_order_submit',
+            tableNumber: this.tableNumber || 1,
+            bookingId: this.bookingIdParam || (this.booking?.id && !String(this.booking.id).startsWith('TABLE-') ? this.booking.id : ''),
+            token: this.urlToken || '',
+            payToTab: isTab,
+            pinCode: pinInput ? pinInput.value.trim() : '',
+            notes: specialNotes,
+            items: orderItems
+          })
+        });
+        if (res.status !== 404 && res.status !== 503) {
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) {
+            if (pinErr) {
+              pinErr.textContent = data?.error || this.t('pinError');
+              pinErr.style.display = 'block';
+            }
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitBtnText) submitBtnText.textContent = `${this.t('submitBtn')} (${formatMoney(totalPrice)})`;
+            return;
+          }
+          handledOnServer = true;
+          if (data.order) {
+            orderPayload.orderId = data.order.orderId || orderPayload.orderId;
+          }
+          if (this.booking && typeof data.barTabTotal === 'number') {
+            this.booking.barTabTotal = data.barTabTotal;
+            this.updateBalanceDisplay();
+          }
+        }
+      } catch {
+        // Network error / offline falls through cleanly when in local mode
+      }
     }
 
-    // Call store
-    store.addBarTabOrder(this.booking.id, orderPayload);
+    if (!handledOnServer) {
+      // Ensure we have a booking object in local store (dev/offline/demo)
+      if (!this.booking) {
+        this.booking = store.createWalkInTableBooking(this.tableNumber || 1);
+      }
+      store.addBarTabOrder(this.booking.id, orderPayload);
+    }
 
     // Play subtle synth sound alert
     this.playSuccessBeep();

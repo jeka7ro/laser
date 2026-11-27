@@ -13,7 +13,7 @@ export default defineConfig({
         widget: resolve(__dirname, 'widget.html'),
         embed: resolve(__dirname, 'embed-preview.html'),
         confirm: resolve(__dirname, 'confirm.html'),
-        order: resolve(__dirname, 'order.html')
+        vouchers: resolve(__dirname, 'vouchers.html')
       }
     }
   }

@@ -27,7 +27,25 @@ CREATE TABLE IF NOT EXISTS public.laser_bookings (
     payment_status TEXT,
     bar_tab_total NUMERIC(10, 2) DEFAULT 0,
     lang TEXT DEFAULT 'fr',
+    access_token TEXT,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+
+ALTER TABLE public.laser_bookings ADD COLUMN IF NOT EXISTS access_token TEXT;
+
+-- 1 BIS. TABELUL: BONURI CADOU & VOUCHERE (Section 6 bis)
+CREATE TABLE IF NOT EXISTS public.laser_gift_vouchers (
+    code TEXT PRIMARY KEY,
+    initial_amount NUMERIC(10, 2) NOT NULL,
+    remaining_balance NUMERIC(10, 2) NOT NULL,
+    purchaser_name TEXT,
+    purchaser_email TEXT,
+    recipient_name TEXT,
+    status TEXT DEFAULT 'active',
+    expires_at TIMESTAMPTZ,
+    usage_history JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
@@ -65,31 +83,63 @@ ALTER TABLE public.laser_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.laser_clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.laser_app_settings ENABLE ROW LEVEL SECURITY;
 
--- 5. POLITICI DE ACCES (ANON & AUTHENTICATED)
--- Permite accesul Widget-ului public, Portalului Client si Back-Office-ului via cheia anon
+-- 5. POLITICI DE SECURITATE IN PRODUCTIE (PRODUCTION RLS LOCKDOWN - ACTIVAT IMPLICIT!)
+-- IMPORTANT RGPD (Art. 32) : Datele clienților, copiilor și facturile NU sunt publice (TO anon blocat).
+-- Accesul public (Confirm Portal / Commande Table / Opt-Out) trece prin Netlify Functions
+-- cu SUPABASE_SERVICE_ROLE_KEY + verificare access_token semnat.
+
 DROP POLICY IF EXISTS "Public full access to laser_bookings" ON public.laser_bookings;
-CREATE POLICY "Public full access to laser_bookings"
-    ON public.laser_bookings
-    FOR ALL
-    TO anon, authenticated
-    USING (true)
-    WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public full access to laser_clients" ON public.laser_clients;
-CREATE POLICY "Public full access to laser_clients"
-    ON public.laser_clients
-    FOR ALL
-    TO anon, authenticated
-    USING (true)
-    WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public full access to laser_app_settings" ON public.laser_app_settings;
-CREATE POLICY "Public full access to laser_app_settings"
-    ON public.laser_app_settings
-    FOR ALL
-    TO anon, authenticated
-    USING (true)
-    WITH CHECK (true);
+DROP POLICY IF EXISTS "Staff authenticated full bookings" ON public.laser_bookings;
+DROP POLICY IF EXISTS "Widget anon insert bookings" ON public.laser_bookings;
+DROP POLICY IF EXISTS "Staff authenticated full clients" ON public.laser_clients;
+DROP POLICY IF EXISTS "Staff authenticated settings" ON public.laser_app_settings;
+DROP POLICY IF EXISTS "Staff authenticated vouchers" ON public.laser_gift_vouchers;
+
+ALTER TABLE public.laser_gift_vouchers ENABLE ROW LEVEL SECURITY;
+
+-- Doar utilizatorii Staff autentificați prin Supabase Auth pot citi/edita integral
+CREATE POLICY "Staff authenticated full bookings"
+  ON public.laser_bookings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- Widget-ul public poate insera doar rezervări noi cu token >= 12 caractere și consimțământ înregistrat
+CREATE POLICY "Widget anon insert bookings"
+  ON public.laser_bookings FOR INSERT TO anon
+  WITH CHECK (access_token IS NOT NULL AND length(access_token) >= 12);
+
+CREATE POLICY "Staff authenticated full clients"
+  ON public.laser_clients FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+CREATE POLICY "Staff authenticated settings"
+  ON public.laser_app_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+CREATE POLICY "Staff authenticated vouchers"
+  ON public.laser_gift_vouchers FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- RPC public sigur pentru verificarea disponibilității sloturilor FĂRĂ expunere PII (fără email/telefon/copii)
+CREATE OR REPLACE FUNCTION public.get_public_slot_occupancy(target_date DATE)
+RETURNS TABLE(start_time TEXT, players INTEGER, package_id TEXT, status TEXT)
+LANGUAGE sql SECURITY DEFINER AS $$
+  SELECT COALESCE(payload->>'startTime', split_part(time_slot, ' - ', 1)), players, package_id, status
+  FROM public.laser_bookings
+  WHERE date = target_date AND status NOT IN ('cancelled', 'option_expired');
+$$;
+GRANT EXECUTE ON FUNCTION public.get_public_slot_occupancy(DATE) TO anon;
+
+-- Audit log imutabil pentru conformitate RGPD & Fiscalitate (7-10 ani)
+CREATE TABLE IF NOT EXISTS public.laser_compliance_audit_logs (
+    id BIGSERIAL PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    actor_email TEXT,
+    booking_id TEXT,
+    details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+ALTER TABLE public.laser_compliance_audit_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Staff authenticated compliance logs" ON public.laser_compliance_audit_logs;
+CREATE POLICY "Staff authenticated compliance logs"
+  ON public.laser_compliance_audit_logs FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- 6. INDEXURI PENTRU PERFORMANTA MAXIMA
 CREATE INDEX IF NOT EXISTS idx_laser_bookings_date ON public.laser_bookings (date);

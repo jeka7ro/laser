@@ -1,10 +1,14 @@
 // Supabase Client & Data Adapters for Laser Magic
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const metaEnv = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : {};
+const supabaseUrl = (metaEnv.VITE_SUPABASE_URL || '').trim();
+const supabaseAnonKey = (metaEnv.VITE_SUPABASE_ANON_KEY || '').trim();
+
+const isAuditOffline = typeof window !== 'undefined' && Boolean(window.__LASER_AUDIT_OFFLINE__);
 
 export const isSupabaseConfigured = Boolean(
+  !isAuditOffline &&
   supabaseUrl &&
   supabaseAnonKey &&
   supabaseUrl.startsWith('http') &&
@@ -18,17 +22,61 @@ export const TABLE_SETTINGS = 'laser_app_settings';
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false
-      },
-      realtime: {
-        params: {
-          eventsPerSecond: 10
-        }
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    },
+    realtime: {
+      params: {
+        eventsPerSecond: 10
       }
-    })
+    }
+  })
   : null;
+
+export async function getAdminSession() {
+  if (!isSupabaseConfigured || !supabase) return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data?.session || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getAccessToken() {
+  const session = await getAdminSession();
+  return session?.access_token || null;
+}
+
+export async function signInAdmin(email, password) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { error: { message: 'Supabase non configuré (.env).' }, data: null };
+  }
+  return await supabase.auth.signInWithPassword({ email, password });
+}
+
+export async function signOutAdmin() {
+  if (!isSupabaseConfigured || !supabase) return { error: null };
+  return await supabase.auth.signOut();
+}
+
+export async function resetAdminPassword(email) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { error: { message: 'Supabase non configuré.' } };
+  }
+  return await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/` : undefined
+  });
+}
+
+export function onAdminAuthChange(callback) {
+  if (!isSupabaseConfigured || !supabase) return { data: { subscription: null } };
+  return supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session || null);
+  });
+}
 
 // Converteste un obiect booking din JS in format rand Supabase
 export function bookingToSupabaseRow(b) {
@@ -68,16 +116,33 @@ export function bookingToSupabaseRow(b) {
     payment_status: b.paymentStatus || null,
     bar_tab_total: Number(b.barTabTotal || 0),
     lang: b.lang || 'fr',
+    access_token: b.accessToken || b.payload?.accessToken || null,
     payload: payload,
     updated_at: new Date().toISOString()
   };
 }
 
+function sanitizeCloudText(val) {
+  if (typeof val !== 'string') return val;
+  return val.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function sanitizeCloudObj(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeCloudObj);
+  const clean = { ...obj };
+  for (const [k, v] of Object.entries(clean)) {
+    if (typeof v === 'string') clean[k] = sanitizeCloudText(v);
+    else if (v && typeof v === 'object') clean[k] = sanitizeCloudObj(v);
+  }
+  return clean;
+}
+
 // Reconstituie obiectul JS complet dintr-un rand Supabase
 export function supabaseRowToBooking(row) {
   if (!row) return null;
-  const base = (row.payload && typeof row.payload === 'object') ? { ...row.payload } : {};
-  const timeSlot = row.time_slot ?? base.timeSlot ?? '14:00 - 16:00';
+  const base = (row.payload && typeof row.payload === 'object') ? sanitizeCloudObj(row.payload) : {};
+  const timeSlot = sanitizeCloudText(row.time_slot ?? base.timeSlot ?? '14:00 - 16:00');
   let startTime = base.startTime;
   let endTime = base.endTime;
   if (!startTime && timeSlot) {
@@ -94,29 +159,30 @@ export function supabaseRowToBooking(row) {
 
   return {
     ...base,
-    id: row.id,
+    id: sanitizeCloudText(row.id),
     orderNumber: row.order_number ?? base.orderNumber,
-    orderCode: row.order_code ?? base.orderCode,
-    date: row.date ?? base.date,
+    orderCode: sanitizeCloudText(row.order_code ?? base.orderCode),
+    date: sanitizeCloudText(row.date ?? base.date),
     timeSlot: timeSlot,
     startTime: startTime,
     endTime: endTime,
     arena: base.arena || 'jungle',
     tableNumber: tableNum,
-    status: row.status ?? base.status ?? 'pending',
-    customerName: row.customer_name ?? base.customerName ?? 'Client',
-    email: row.email ?? base.email ?? '',
-    phone: row.phone ?? base.phone ?? '',
+    status: sanitizeCloudText(row.status ?? base.status ?? 'pending'),
+    customerName: sanitizeCloudText(row.customer_name ?? base.customerName ?? 'Client'),
+    email: sanitizeCloudText(row.email ?? base.email ?? ''),
+    phone: sanitizeCloudText(row.phone ?? base.phone ?? ''),
     players: row.players != null ? Number(row.players) : (base.players || 10),
-    packageId: row.package_id ?? base.packageId ?? 'standard2',
-    packageName: row.package_name ?? base.packageName ?? 'Formule Standard',
+    packageId: sanitizeCloudText(row.package_id ?? base.packageId ?? 'standard2'),
+    packageName: sanitizeCloudText(row.package_name ?? base.packageName ?? 'Formule Standard'),
     totalAmount: Number(row.total_amount ?? base.totalAmount ?? 0),
     depositPaid: Number(row.deposit_paid ?? base.depositPaid ?? 0),
     balanceDue: Number(row.balance_due ?? base.balanceDue ?? 0),
-    paymentMethod: row.payment_method ?? base.paymentMethod ?? 'onsite',
-    paymentStatus: row.payment_status ?? base.paymentStatus ?? 'pending',
+    paymentMethod: sanitizeCloudText(row.payment_method ?? base.paymentMethod ?? 'onsite'),
+    paymentStatus: sanitizeCloudText(row.payment_status ?? base.paymentStatus ?? 'pending'),
     barTabTotal: Number(row.bar_tab_total ?? base.barTabTotal ?? 0),
-    lang: row.lang ?? base.lang ?? 'fr'
+    lang: sanitizeCloudText(row.lang ?? base.lang ?? 'fr'),
+    accessToken: sanitizeCloudText(row.access_token ?? base.accessToken ?? '')
   };
 }
 
@@ -146,22 +212,22 @@ export function clientToSupabaseRow(c) {
 // Reconstituie obiectul client dintr-un rand Supabase
 export function supabaseRowToClient(row) {
   if (!row) return null;
-  const base = (row.payload && typeof row.payload === 'object') ? { ...row.payload } : {};
+  const base = (row.payload && typeof row.payload === 'object') ? sanitizeCloudObj(row.payload) : {};
   return {
     ...base,
-    id: row.id,
-    customerName: row.customer_name ?? base.customerName,
-    phone: row.phone ?? base.phone,
-    email: row.email ?? base.email,
-    lang: row.lang ?? base.lang,
+    id: sanitizeCloudText(row.id),
+    customerName: sanitizeCloudText(row.customer_name ?? base.customerName),
+    phone: sanitizeCloudText(row.phone ?? base.phone),
+    email: sanitizeCloudText(row.email ?? base.email),
+    lang: sanitizeCloudText(row.lang ?? base.lang),
     isCorporate: row.is_corporate != null ? Boolean(row.is_corporate) : base.isCorporate,
-    companyName: row.company_name ?? base.companyName,
-    vatNumber: row.vat_number ?? base.vatNumber,
-    firstSeen: row.first_seen ?? base.firstSeen,
-    lastSeen: row.last_seen ?? base.lastSeen,
+    companyName: sanitizeCloudText(row.company_name ?? base.companyName),
+    vatNumber: sanitizeCloudText(row.vat_number ?? base.vatNumber),
+    firstSeen: sanitizeCloudText(row.first_seen ?? base.firstSeen),
+    lastSeen: sanitizeCloudText(row.last_seen ?? base.lastSeen),
     bookingsCount: Number(row.bookings_count ?? base.bookingsCount ?? 1),
     totalSpent: Number(row.total_spent ?? base.totalSpent ?? 0),
     totalDeposit: Number(row.total_deposit ?? base.totalDeposit ?? 0),
-    source: row.source ?? base.source ?? 'direct'
+    source: sanitizeCloudText(row.source ?? base.source ?? 'direct')
   };
 }
